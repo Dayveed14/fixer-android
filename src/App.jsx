@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react-router-dom";
 import {
   MdHome, MdOutlineHome, MdSmartToy, MdOutlineSmartToy, MdMenuBook, MdOutlineMenuBook, MdHelpOutline, MdHelp,
@@ -6,9 +6,9 @@ import {
   MdToday, MdWork, MdWorkOutline, MdCall, MdOutlineCall, MdDashboard, MdOutlineDashboard, MdEventNote,
   MdOutlineEventNote, MdConfirmationNumber, MdOutlineConfirmationNumber, MdMoreHoriz,
 } from "react-icons/md";
-import { BottomNav, overlayStack } from "./ui";
-import { getStoredUser, homeFor, onSessionChange } from "./core/session";
-import { exitApp, onHardwareBack } from "./core/native";
+import { BottomNav, Loading, overlayStack } from "./ui";
+import { afterSignIn, getStoredUser, homeFor, onSessionChange } from "./core/session";
+import { exitApp, onAppLink, onHardwareBack } from "./core/native";
 import { useNotifications } from "./core/notifications";
 import { useGoBack } from "./core/nav";
 
@@ -20,6 +20,8 @@ import Contact from "./screens/public/Contact";
 import InfoPage from "./screens/public/InfoPage";
 import Login from "./screens/public/Login";
 import Register from "./screens/public/Register";
+import ForgotPassword from "./screens/public/ForgotPassword";
+import ResetPassword from "./screens/public/ResetPassword";
 import FixBot from "./screens/shared/FixBot";
 import Account from "./screens/shared/Account";
 import ChangePassword from "./screens/shared/ChangePassword";
@@ -57,6 +59,9 @@ import AdminContentEdit from "./screens/admin/AdminContentEdit";
 import AdminPayments from "./screens/admin/AdminPayments";
 import AdminPricing from "./screens/admin/AdminPricing";
 
+// The video call (LiveKit) is only loaded when a call is opened.
+const VideoCall = lazy(() => import("./screens/shared/VideoCall"));
+
 function useUser() {
   const [user, setUser] = useState(getStoredUser);
   useEffect(() => onSessionChange((s) => setUser(s.user)), []);
@@ -90,6 +95,33 @@ function RequireRole({ role, children }) {
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   if (user.role !== role) return <Navigate to={homeFor(user.role)} replace />;
   return children;
+}
+
+/** Any signed-in role (customer, technician, admin), e.g. a video call. */
+function RequireSignedIn({ children }) {
+  const user = useUser();
+  const location = useLocation();
+  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname }} />;
+  return children;
+}
+
+/**
+ * Fixer links that open the app (Android App Links, see README): reset
+ * links and video-call links from emails open the matching screen.
+ */
+export function appPathForLink(url) {
+  let u;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (!/^(www\.)?fixerng\.app$/.test(u.hostname)) return null;
+  if (u.pathname === "/reset-password") return `/reset-password${u.search}`;
+  if (u.pathname === "/forgot-password") return "/forgot-password";
+  const call = u.pathname.match(/^\/call\/(\d+)$/);
+  if (call) return `/call/${call[1]}`;
+  return null;
 }
 
 /* Bottom navigation per role */
@@ -172,7 +204,8 @@ function AdminShell() {
 
 function SignedInRedirect({ children }) {
   const user = useUser();
-  return user ? <Navigate to={homeFor(user.role)} replace /> : children;
+  const { state } = useLocation();
+  return user ? <Navigate to={afterSignIn(user.role, state?.from)} replace /> : children;
 }
 
 export default function App() {
@@ -185,6 +218,15 @@ export default function App() {
     window.addEventListener("fixer:session-expired", expired);
     return () => window.removeEventListener("fixer:session-expired", expired);
   }, [navigate]);
+
+  useEffect(
+    () =>
+      onAppLink((url) => {
+        const path = appPathForLink(url);
+        if (path) navigate(path);
+      }),
+    [navigate],
+  );
 
   // New screen → start at the top (like a new Android activity).
   useEffect(() => {
@@ -205,6 +247,20 @@ export default function App() {
       <Route path="/info/:page" element={<InfoPage />} />
       <Route path="/login" element={<SignedInRedirect><Login /></SignedInRedirect>} />
       <Route path="/register" element={<SignedInRedirect><Register /></SignedInRedirect>} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
+
+      {/* In-app video call: customer, technician or admin */}
+      <Route
+        path="/call/:bookingId"
+        element={
+          <RequireSignedIn>
+            <Suspense fallback={<Loading label="Opening your call…" />}>
+              <VideoCall />
+            </Suspense>
+          </RequireSignedIn>
+        }
+      />
 
       {/* Customer */}
       <Route path="/c" element={<CustomerShell />}>

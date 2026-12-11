@@ -16,9 +16,8 @@ customers, technicians and admins.
 
 - Node 22.19 or newer (the test tools need it; Node 20 fails with `Cannot read properties of undefined (reading 'bind')`)
 - Android Studio (Ladybug or newer) with Android SDK 36, for building the APK
-- The backend version that supports the app (23 Oct 2026 or later). It returns a
-  session token to the app and accepts `X-Fixer-Client: android`. Older
-  backends refuse the app's sign-in with a clear message.
+- The backend from 6 Nov 2026 or later (in-app video calls and forgot
+  password). Sign-in itself works with 23 Oct 2026 or later.
 
 ## Set up
 
@@ -106,18 +105,66 @@ fails, retrying with the same reference never charges twice.
   bars and pads itself (`SystemBars` with `insetsHandling: "css"`). Status-bar
   icons are light over navy headers and follow the theme elsewhere.
 - Light and dark theme follow the phone's setting.
-- Calls, WhatsApp, Meet links and emails open in the phone's own apps.
+- Phone calls, WhatsApp and emails open in the phone's own apps.
+
+### Video calls
+
+Video appointments happen inside the app (LiveKit), at `/call/<booking id>`,
+for customers, technicians and admins: a camera/microphone check, then the
+call (mute, camera, flip camera via the camera menu, screen share, chat,
+leave → rejoin). The first time, Android asks for **Camera** and
+**Microphone** permission (declared in `AndroidManifest.xml`; Capacitor asks
+when the call starts). If someone refuses, the app explains how to allow it in
+Settings → Apps → Fixer → Permissions. The call opens 15 minutes before the
+booked time; before that the screen says when. The backend holds the LiveKit
+settings; nothing to configure in the app.
+
+### Forgot password
+
+Sign in → "Forgot your password?" sends a reset email. The link in the email
+opens the app's reset screen if App Links are set up (below); otherwise it
+opens the website, where the reset works just as well. People can also paste
+the link into the app ("I have the link").
+
+### Open Fixer links in the app (optional)
+
+`AndroidManifest.xml` asks Android to open `https://fixerng.app/reset-password…`
+and `https://fixerng.app/call/…` links in the app. Android only does this once
+the website proves the app is yours:
+
+1. Get your signing key's SHA-256 fingerprint. Release key:
+   `keytool -list -v -keystore your-release.jks -alias your-alias`.
+   Debug builds (Android Studio / GitHub Actions) use a different key:
+   `keytool -list -v -keystore ~/.android/debug.keystore -alias androiddebugkey -storepass android`.
+   If you publish on Play Store, use Play Console → Setup → App signing → SHA-256.
+2. In the **fixer-vite** repo, create `public/.well-known/assetlinks.json`:
+   ```json
+   [{
+     "relation": ["delegate_permission/common.handle_all_urls"],
+     "target": {
+       "namespace": "android_app",
+       "package_name": "app.fixerng",
+       "sha256_cert_fingerprints": ["AB:CD:…your fingerprint…"]
+     }
+   }]
+   ```
+   (You can list several fingerprints, e.g. debug and release.) Deploy the site,
+   then check `https://fixerng.app/.well-known/assetlinks.json` opens.
+3. Reinstall the app. Android checks the file when the app is installed.
+
+Until then, those links simply open in the browser.
 
 ### Screens
 
 | Role | Tabs | Highlights |
 | --- | --- | --- |
 | Guest | Home · FixBot · Learn · Help · Sign in | Live prices, FixBot diagnosis, guides, contact form |
-| Customer | Home · Get help · Repairs · Activity · Account | Book a call, send a device in (area picker with fees), approve and pay quotes, confirm delivery, rate jobs, devices, notifications |
-| Technician | Today · Jobs · Calls · Repairs · Account | Call / WhatsApp / video / remote session, mark calls done, report repairs |
+| Customer | Home · Get help · Repairs · Activity · Account | Book a call, join video calls in the app, send a device in (area picker with fees), approve and pay quotes, confirm delivery, rate jobs, devices, notifications |
+| Technician | Today · Jobs · Calls · Repairs · Account | Call / WhatsApp / in-app video / remote session, mark calls done, report repairs |
 | Admin | Home · Bookings · Repairs · Tickets · More | Assign technicians, move repairs along, send quotes, tickets, people, payments & alerts, pricing, articles and videos |
 
-Every role can change their password under Account.
+Every role can change their password under Account, and reset it from the
+sign-in screen.
 
 ### Code layout
 
@@ -149,7 +196,7 @@ exactly between the two repos:
 | --- | --- |
 | `src/core/utils/{schedule,shipmentStatus,diagnosis,notificationLink,richText}.js` | `src/utils/…` |
 | `src/core/utils/jobs.js` | `src/components/technician/jobs.js` |
-| `src/core/api/{bookings,shipments,payments,technician,pricing,diagnosis}.api.js` | `src/api/…` |
+| `src/core/api/{bookings,shipments,payments,technician,pricing,diagnosis,video}.api.js` | `src/api/…` |
 
 When you change one, copy it to the other, then run `npm run check-shared`
 (it expects the web repo at `../fixer-vite`, or pass its path).

@@ -69,3 +69,14 @@ export function onSessionChange(fn) {
 
 /** Where each role lands after signing in. */
 export const homeFor = (role) => (role === "admin" ? "/a" : role === "technician" ? "/t" : "/c");
+
+/**
+ * Where to go after signing in, given the screen that asked for it:
+ * back there if it's in this role's own area or a video call (the server
+ * checks the booking), otherwise the role's home.
+ */
+export function afterSignIn(role, from) {
+  const home = homeFor(role);
+  if (typeof from === "string" && (from.startsWith(home) || /^\/call\/\d+$/.test(from))) return from;
+  return home;
+}

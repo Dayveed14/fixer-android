@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MdArrowBack, MdVisibility, MdVisibilityOff } from "react-icons/md";
 import { Button, IconButton, Notice, TextField } from "../../ui";
 import { login } from "../../core/api/auth.api";
-import { consumeEndReason, homeFor } from "../../core/session";
+import { afterSignIn, consumeEndReason } from "../../core/session";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -30,10 +30,7 @@ export default function Login() {
     setError(null);
     try {
       const user = await login({ email: email.trim(), password });
-      const from = state?.from;
-      // Only follow "from" into the signed-in user's own area.
-      const home = homeFor(user.role);
-      navigate(from && from.startsWith(home) ? from : home, { replace: true });
+      navigate(afterSignIn(user.role, state?.from), { replace: true });
     } catch (err) {
       setError(err.message);
       setBusy(false);
@@ -49,6 +46,7 @@ export default function Login() {
       </div>
       <form className="auth-sheet" onSubmit={submit} noValidate>
         {expired && <Notice tone="warn">Your session ended. Please sign in again.</Notice>}
+        {!expired && state?.from?.startsWith("/call/") && <Notice>Sign in to join your video call.</Notice>}
         <TextField label="Email" type="email" inputMode="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} />
         <TextField
           label="Password"
@@ -65,8 +63,8 @@ export default function Login() {
         <p className="center muted" style={{ margin: 0 }}>
           New to Fixer? <Link to="/register" state={state}>Create an account</Link>
         </p>
-        <p className="center t-body-sm muted" style={{ margin: 0 }}>
-          Forgot your password? Email <a href="mailto:support@fixerng.app">support@fixerng.app</a>
+        <p className="center t-body-sm" style={{ margin: 0 }}>
+          <Link to="/forgot-password">Forgot your password?</Link>
         </p>
       </form>
     </div>

@@ -16,7 +16,7 @@ if (!existsSync(path.join(web, "src"))) {
 const PAIRS = [
   ...["schedule", "shipmentStatus", "diagnosis", "notificationLink", "richText"].map((f) => [`src/core/utils/${f}.js`, `src/utils/${f}.js`]),
   ["src/core/utils/jobs.js", "src/components/technician/jobs.js"],
-  ...["bookings", "shipments", "payments", "technician", "pricing", "diagnosis"].map((f) => [`src/core/api/${f}.api.js`, `src/api/${f}.api.js`]),
+  ...["bookings", "shipments", "payments", "technician", "pricing", "diagnosis", "video"].map((f) => [`src/core/api/${f}.api.js`, `src/api/${f}.api.js`]),
 ];
 
 let drift = 0;

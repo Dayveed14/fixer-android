@@ -49,9 +49,25 @@ export function onHardwareBack(handler) {
   };
 }
 
+/**
+ * A Fixer web link opened the app (Android App Links). Calls `handler`
+ * with the URL, for links that arrive while the app is open and the one
+ * that launched it.
+ */
+export function onAppLink(handler) {
+  if (!isNative()) return () => {};
+  const sub = App.addListener("appUrlOpen", ({ url }) => handler(url));
+  App.getLaunchUrl?.()
+    .then((launch) => launch?.url && handler(launch.url))
+    .catch(() => {});
+  return () => {
+    sub.then((s) => s.remove()).catch(() => {});
+  };
+}
+
 export const exitApp = () => (isNative() ? App.exitApp() : undefined);
 
-/** Phone calls, WhatsApp, Meet links, maps: hand them to Android. */
+/** Phone calls, WhatsApp, maps, outside links: hand them to Android. */
 export function openExternal(url) {
   // In the APK, navigating to a non-app URL is handed to Android
   // (dialler, WhatsApp, browser, mail) and the app stays where it is.

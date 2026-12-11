@@ -43,7 +43,11 @@ jobs:
         run: npm run build && npx cap sync android
       - name: Assemble debug APK
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        # chmod: the "executable" flag is lost when the repo is unzipped or
+        # committed on Windows, which makes ./gradlew "Permission denied".
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: fixer-debug-apk

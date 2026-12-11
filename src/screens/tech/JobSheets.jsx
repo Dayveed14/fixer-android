@@ -1,9 +1,11 @@
 import { useState } from "react";
-import { MdCall, MdOpenInNew, MdDesktopWindows, MdCheckCircle, MdEventBusy, MdBuild, MdReportProblem } from "react-icons/md";
+import { useNavigate } from "react-router-dom";
+import { MdCall, MdVideocam, MdOpenInNew, MdDesktopWindows, MdCheckCircle, MdEventBusy, MdBuild, MdReportProblem } from "react-icons/md";
 import { Button, Card, Notice, Pill, SelectField, Sheet, TextField, useSnack } from "../../ui";
-import { createMeetingLink, reportRepair, setAppointmentStatus, setTicketStatus, startRemoteSession } from "../../core/api/technician.api";
+import { reportRepair, setAppointmentStatus, setTicketStatus, startRemoteSession } from "../../core/api/technician.api";
 import { CALL_TYPES, whatsappNumber } from "../../core/utils/jobs";
 import { openExternal } from "../../core/native";
+import { callPath } from "../../core/api/video.api";
 import { CALL_LABELS, capitalize, formatDate, formatTime, telHref, ticketTone, bookingTone } from "../../lib/format";
 
 const MESH_URL = import.meta.env.VITE_MESHCENTRAL_WEB_URL || "";
@@ -29,7 +31,7 @@ function useRun(onDone) {
 /* Booked call: the right way to start each kind, then finish it. */
 export function AppointmentSheet({ booking, onClose, onChanged }) {
   const snack = useSnack();
-  const [meetingUrl, setMeetingUrl] = useState(booking?.meeting_url || null);
+  const navigate = useNavigate();
   const [remoteSent, setRemoteSent] = useState(false);
   const { busy, error, run } = useRun();
   if (!booking) return null;
@@ -74,19 +76,12 @@ export function AppointmentSheet({ booking, onClose, onChanged }) {
       {live && booking.support_type === "video" && (
         <Button
           size="lg"
-          icon={<MdOpenInNew />}
-          loading={busy}
-          onClick={() =>
-            run(async () => {
-              let url = meetingUrl;
-              if (!url) {
-                url = (await createMeetingLink(booking.id)).meeting_url;
-                setMeetingUrl(url);
-              }
-              openExternal(url);
-            })
-          }>
-          {meetingUrl ? "Join video call" : "Create and join video call"}
+          icon={<MdVideocam />}
+          onClick={() => {
+            onClose();
+            navigate(callPath(booking.id));
+          }}>
+          Join video call
         </Button>
       )}
 

@@ -34,3 +34,29 @@ export async function changePassword({ currentPassword, newPassword }) {
   if (data?.token) await setSession({ token: data.token });
   return data;
 }
+
+/* Forgot password (signed out). Same endpoints as the web app. */
+
+/** Emails a reset link. Always answers the same way, account or not. */
+export const forgotPassword = (email) =>
+  api.post("/api/users/forgot-password", { email }).then((r) => r.data);
+
+/** Is a reset link still usable? → { valid, email (partly hidden) } */
+export const verifyResetToken = (token) =>
+  api.post("/api/users/reset-password/verify", { token }).then((r) => r.data);
+
+/** Sets a new password with a reset link. Signs the account out everywhere. */
+export const resetPassword = ({ token, password }) =>
+  api.post("/api/users/reset-password", { token, password }).then((r) => r.data);
+
+/**
+ * The token from a reset link, or from the whole link pasted in
+ * (https://fixerng.app/reset-password?token=…). Null if there isn't one.
+ */
+export function tokenFromResetLink(text) {
+  const value = String(text || "").trim();
+  if (!value) return null;
+  const match = value.match(/[?&]token=([A-Za-z0-9_-]+)/);
+  const token = match ? match[1] : value;
+  return /^[A-Za-z0-9_-]{43}$/.test(token) ? token : null;
+}

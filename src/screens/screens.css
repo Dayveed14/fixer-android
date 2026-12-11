@@ -356,3 +356,16 @@
 .content-row__body strong { font-size: 16px; line-height: 22px; font-weight: 500; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 
 .screen__body:has(.wizard-foot) { padding-bottom: calc(96px + var(--safe-bottom)); }
+
+/* ── Forgot / reset password ───────────────────────────────────── */
+.reset-sent {
+  display: flex;
+  gap: 16px;
+  align-items: flex-start;
+}
+.reset-sent svg {
+  flex: none;
+  font-size: 32px;
+  color: var(--primary);
+}
+.reset-sent p { margin: 0; line-height: 1.5; }

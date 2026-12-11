@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MdCall, MdVideocam, MdDesktopWindows, MdCheck, MdOpenInNew } from "react-icons/md";
+import { MdCall, MdVideocam, MdDesktopWindows, MdCheck } from "react-icons/md";
 import { AppBar, Button, Card, EmptyState, ErrorState, Loading, Notice, Screen, Section, TextField, useAsync } from "../../ui";
 import { createBooking, getSupportTypes } from "../../core/api/bookings.api";
 import { initializePayment } from "../../core/api/payments.api";
 import { availableSlots, formatSlot } from "../../core/utils/schedule";
 import { payWithPaystack } from "../../core/paystack";
 import { naira, formatDate } from "../../lib/format";
-import { openExternal } from "../../core/native";
 import DayTimePicker from "../shared/DayTimePicker";
 
 const TYPE_INFO = {
   voice: { icon: <MdCall />, text: "A technician phones you at the time you pick" },
-  video: { icon: <MdVideocam />, text: "Meet a technician on a video call; you get the link now" },
+  video: { icon: <MdVideocam />, text: "See a technician face to face on a video call, right here in the app" },
   remote: { icon: <MdDesktopWindows />, text: "A technician works on your computer remotely" },
   remote_desktop: { icon: <MdDesktopWindows />, text: "A technician works on your computer remotely" },
 };
@@ -92,17 +91,12 @@ export default function BookCall() {
           </p>
           <span className="mono">{done.booking_reference}</span>
         </div>
-        {done.meeting_url && (
+        {type === "video" && (
           <Notice>
-            <p>Your video call link is ready. Open it at your booking time.</p>
+            <p>Your video call happens here in the app. Open the booking at your time (it opens 15 minutes early) and allow the camera and microphone when asked.</p>
           </Notice>
         )}
         <div className="btn-col">
-          {done.meeting_url && (
-            <Button size="lg" icon={<MdOpenInNew />} onClick={() => openExternal(done.meeting_url)}>
-              Open video call link
-            </Button>
-          )}
           <Button size="lg" variant="tonal" onClick={() => navigate(`/c/appointments/${done.id}`, { replace: true })}>
             View booking
           </Button>

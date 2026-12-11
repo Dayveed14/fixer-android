@@ -8,6 +8,13 @@ import { changePassword } from "../../core/api/auth.api";
 const MIN = 8;
 const MAX = 72;
 
+/** New-password rules (also used by Reset password). */
+export function newPasswordProblem({ next, confirm }) {
+  if (next.length < MIN || new TextEncoder().encode(next).length > MAX) return `Your new password must be ${MIN} to ${MAX} characters.`;
+  if (next !== confirm) return "The new passwords don't match.";
+  return null;
+}
+
 /** Same rules as the server and the web app. */
 export function passwordFormProblem({ current, next, confirm }) {
   if (!current) return "Enter your current password.";

@@ -1,15 +1,18 @@
 import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { MdCall, MdVideocam, MdDesktopWindows, MdEventAvailable, MdPersonAdd } from "react-icons/md";
 import { AppBar, Button, Card, EmptyState, ErrorState, List, ListItem, Notice, Pill, Screen, Sheet, SkeletonList, Tabs, useAsync, useRefreshOnFocus, useSnack, PickerField } from "../../ui";
 import api from "../../core/api/client";
 import { CALL_LABELS, bookingTone, capitalize, formatDate, formatTime, naira, telHref } from "../../lib/format";
 import { openExternal } from "../../core/native";
+import { callPath } from "../../core/api/video.api";
 
 const ICONS = { voice: <MdCall />, video: <MdVideocam />, remote_desktop: <MdDesktopWindows /> };
 const isOpen = (b) => !["cancelled", "completed", "missed"].includes(String(b.status).toLowerCase());
 
 function BookingSheet({ booking, technicians, onClose, onChanged }) {
   const snack = useSnack();
+  const navigate = useNavigate();
   const [techId, setTechId] = useState(booking.technician_id ? String(booking.technician_id) : "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -41,6 +44,11 @@ function BookingSheet({ booking, technicians, onClose, onChanged }) {
       {booking.customer_phone && (
         <Button variant="tonal" icon={<MdCall />} onClick={() => openExternal(telHref(booking.customer_phone))}>
           Call {booking.customer_phone}
+        </Button>
+      )}
+      {booking.support_type === "video" && booking.status === "confirmed" && (
+        <Button variant="tonal" icon={<MdVideocam />} onClick={() => { onClose(); navigate(callPath(booking.id)); }}>
+          Join video call
         </Button>
       )}
       {isOpen(booking) && (

@@ -18,6 +18,20 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+
+            <!-- Fixer email links open the app (password reset, video calls).
+                 Needs https://fixerng.app/.well-known/assetlinks.json, see
+                 README "Open Fixer links in the app". Without it the links
+                 simply open in the browser. -->
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="fixerng.app" />
+                <data android:pathPrefix="/reset-password" />
+                <data android:pathPrefix="/call/" />
+            </intent-filter>
         </activity>
 
         <provider
@@ -32,4 +46,14 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+
+    <!-- In-app video calls. Android asks the user the first time a call
+         uses them; nothing is recorded or used outside a call. -->
+    <uses-permission android:name="android.permission.CAMERA" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Not required: phones without a front camera can still install. -->
+    <uses-feature android:name="android.hardware.camera" android:required="false" />
+    <uses-feature android:name="android.hardware.camera.front" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
 </manifest>

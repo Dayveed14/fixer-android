@@ -1,12 +1,13 @@
-import { useParams } from "react-router-dom";
-import { MdOpenInNew, MdCall, MdMail, MdEventBusy, MdConfirmationNumber } from "react-icons/md";
+import { useNavigate, useParams } from "react-router-dom";
+import { MdVideocam, MdCall, MdMail, MdEventBusy, MdConfirmationNumber } from "react-icons/md";
 import { AppBar, Button, Card, ErrorState, List, ListItem, Loading, Notice, Pill, Screen, Section, useAsync, useConfirm, useSnack } from "../../ui";
 import api from "../../core/api/client";
 import { CALL_LABELS, bookingTone, capitalize, formatDate, formatTime, naira, telHref } from "../../lib/format";
-import { openExternal } from "../../core/native";
+import { callPath } from "../../core/api/video.api";
 
 export default function AppointmentDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const confirm = useConfirm();
   const snack = useSnack();
   const { data: b, error, loading, reload, setData } = useAsync(() => api.get(`/api/bookings/${id}`).then((r) => r.data), [id]);
@@ -45,13 +46,18 @@ export default function AppointmentDetail() {
       </Card>
 
       {active && b.support_type === "video" &&
-        (b.meeting_url ? (
-          <Button size="lg" icon={<MdOpenInNew />} onClick={() => openExternal(b.meeting_url)}>
-            Join video call
-          </Button>
+        (b.status === "confirmed" ? (
+          <>
+            <Button size="lg" icon={<MdVideocam />} onClick={() => navigate(callPath(b.id))}>
+              Join video call
+            </Button>
+            <p className="t-body-sm muted" style={{ margin: "-4px 0 0", textAlign: "center" }}>
+              The call happens here in the app. It opens 15 minutes before your time.
+            </p>
+          </>
         ) : (
           <Notice>
-            <p>Your video link will appear here before the call.</p>
+            <p>You can join the video call here once your booking is confirmed.</p>
           </Notice>
         ))}
       {active && b.support_type === "voice" && (

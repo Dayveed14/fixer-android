@@ -1,0 +1,77 @@
+/* In-app video call. LiveKit's dark theme draws the call itself; this is
+   the frame, kept clear of the status and navigation bars. */
+.call-screen {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background: #0f1115;
+  color: #fff;
+  z-index: 40;
+  padding-top: var(--safe-top);
+  padding-bottom: var(--safe-bottom);
+}
+
+.call-screen__bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 0 4px;
+  background: var(--fx-navy);
+}
+
+.call-screen__bar .icon-btn { color: #fff; }
+.call-screen__title h1 { margin: 0; font-size: 20px; font-weight: 500; line-height: 28px; }
+.call-screen__title p { margin: 0; font-size: 13px; color: #aab4e8; }
+
+.call-screen__body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: auto;
+}
+
+.call-screen--live .call-screen__body { align-items: stretch; }
+.call-screen__room { width: 100%; height: 100%; }
+
+.call-lobby { width: 100%; max-width: 520px; padding: 16px; }
+.call-lobby .lk-prejoin { padding: 0; width: 100%; }
+
+/* The name comes from the account; only the name box is hidden (the
+   Join button shares its container). */
+.call-screen .lk-username-container input { display: none; }
+.call-screen .lk-join-button { background: var(--primary, #3f51d8); border-radius: 999px; min-height: 52px; font-size: 16px; }
+
+.call-screen__note { text-align: center; color: #c9cfdb; margin: 0 0 16px; line-height: 1.5; }
+
+.call-screen__warn {
+  margin: 16px 0 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 196, 0, 0.12);
+  color: #ffd76a;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.call-card {
+  width: calc(100% - 32px);
+  max-width: 420px;
+  background: #1b1f27;
+  border-radius: 28px;
+  padding: 28px 24px 20px;
+  text-align: center;
+}
+
+.call-card > svg { font-size: 40px; color: #9fb4ff; }
+.call-card h2 { margin: 12px 0 8px; font-size: 22px; font-weight: 500; }
+.call-card p { margin: 0; color: #c9cfdb; line-height: 1.5; }
+.call-card__actions { display: flex; flex-direction: column; gap: 8px; margin-top: 24px; }
+.call-card .btn--text { color: #c9d4ff; }
+
+/* LiveKit's control bar: keep it above the gesture bar and tappable. */
+.call-screen .lk-control-bar { padding: 8px; gap: 6px; flex-wrap: wrap; }
+.call-screen .lk-button { min-height: 44px; }
