@@ -119,6 +119,14 @@ Settings → Apps → Fixer → Permissions. The call opens 15 minutes before th
 booked time; before that the screen says when. The backend holds the LiveKit
 settings; nothing to configure in the app.
 
+### Festive season
+
+From 1 December to 6 January (Abuja time), every year, by itself: lights on
+the app bar, snow, and a "Merry Christmas & Happy New Year" banner on the
+home screen, for guests and customers (technician and admin screens stay
+plain). The banner has an off switch. The date rules are shared with the
+website (`src/core/seasonal/season.js`).
+
 ### Forgot password
 
 Sign in → "Forgot your password?" sends a reset email. The link in the email
@@ -196,6 +204,7 @@ exactly between the two repos:
 | --- | --- |
 | `src/core/utils/{schedule,shipmentStatus,diagnosis,notificationLink,richText}.js` | `src/utils/…` |
 | `src/core/utils/jobs.js` | `src/components/technician/jobs.js` |
+| `src/core/seasonal/season.js` | `src/seasonal/season.js` |
 | `src/core/api/{bookings,shipments,payments,technician,pricing,diagnosis,video}.api.js` | `src/api/…` |
 
 When you change one, copy it to the other, then run `npm run check-shared`

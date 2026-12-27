@@ -9,6 +9,7 @@ import { useNotifications } from "../../core/notifications";
 import { appLinkFor } from "../../core/routes";
 import { CALL_LABELS, formatDate, formatTime, timeAgo } from "../../lib/format";
 import { customerStatus, needsCustomer } from "../shared/Timeline";
+import { FestiveBanner } from "../../ui/festive/Festive";
 
 export default function CustomerHome() {
   const navigate = useNavigate();
@@ -46,6 +47,8 @@ export default function CustomerHome() {
         <h2>Hi {user?.first_name || "there"}</h2>
         <p>What can we fix for you today?</p>
       </div>
+
+      <FestiveBanner />
 
       {attention.map((sh) => {
         const st = customerStatus(sh);

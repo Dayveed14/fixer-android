@@ -58,6 +58,7 @@ import AdminContent from "./screens/admin/AdminContent";
 import AdminContentEdit from "./screens/admin/AdminContentEdit";
 import AdminPayments from "./screens/admin/AdminPayments";
 import AdminPricing from "./screens/admin/AdminPricing";
+import { FestiveSnow } from "./ui/festive/Festive";
 
 // The video call (LiveKit) is only loaded when a call is opened.
 const VideoCall = lazy(() => import("./screens/shared/VideoCall"));
@@ -234,7 +235,10 @@ export default function App() {
   }, [pathname]);
 
   return (
-    <Routes>
+    <>
+      {/* Festive season (1 Dec – 6 Jan): switches itself on and off */}
+      <FestiveSnow />
+      <Routes>
       {/* Guests */}
       <Route element={<PublicShell />}>
         <Route path="/" element={<SignedInRedirect><Home /></SignedInRedirect>} />
@@ -317,5 +321,6 @@ export default function App() {
 
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </>
   );
 }

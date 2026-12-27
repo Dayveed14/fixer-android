@@ -1,0 +1,111 @@
+/* Festive season (1 Dec – 6 Jan): banner, app-bar lights, snow. */
+
+/* ---------- Banner ---------- */
+.festive-banner {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 16px;
+  border-radius: 16px;
+  background: linear-gradient(90deg, #b3121f, #c8202e);
+  color: #fff;
+}
+.festive-banner p {
+  flex: 1;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.festive-banner button {
+  flex: none;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+}
+.festive-banner button:active { background: rgba(255, 255, 255, 0.28); }
+
+.festive-restore {
+  align-self: flex-start;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--surface-container, #eef0f8);
+  color: var(--primary, #3f51d8);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* ---------- Lights hanging from the app bar ---------- */
+.festive-lights {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -9px;
+  height: 18px;
+  pointer-events: none;
+  z-index: 1;
+}
+.festive-lights__wire {
+  position: absolute;
+  inset: 0 0 auto 0;
+  width: 100%;
+  height: 10px;
+  overflow: visible;
+}
+.festive-lights__wire path { fill: none; stroke: #4a524a; stroke-width: 1.2; vector-effect: non-scaling-stroke; opacity: 0.75; }
+.appbar--brand .festive-lights__wire path { stroke: rgba(255, 255, 255, 0.45); }
+
+.festive-bulb {
+  position: absolute;
+  top: 3px;
+  width: 7px;
+  height: 11px;
+  margin-left: -3.5px;
+  border-radius: 50% 50% 45% 45% / 40% 40% 60% 60%;
+  background: var(--bulb);
+  box-shadow: 0 0 6px 2px var(--glow);
+  animation: festive-twinkle 2.4s ease-in-out infinite;
+}
+.festive-bulb::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: 1.5px;
+  width: 4px;
+  height: 4px;
+  border-radius: 1px;
+  background: #3d463d;
+}
+.festive-bulb:nth-child(odd) { top: 6px; }
+.festive-bulb--0 { --bulb: #ff4d5e; --glow: rgba(255, 77, 94, 0.75); }
+.festive-bulb--1 { --bulb: #ffd54f; --glow: rgba(255, 213, 79, 0.8); }
+.festive-bulb--2 { --bulb: #4cd07d; --glow: rgba(76, 208, 125, 0.75); }
+.festive-bulb--3 { --bulb: #5aa8ff; --glow: rgba(90, 168, 255, 0.8); }
+
+@keyframes festive-twinkle {
+  0%, 100% { opacity: 1; box-shadow: 0 0 7px 2px var(--glow); }
+  50% { opacity: 0.45; box-shadow: 0 0 2px 0 var(--glow); }
+}
+
+/* ---------- Snow ---------- */
+.festive-snow {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 15; /* over the screen, under the app bar (20), bottom nav and sheets */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .festive-bulb { animation: none; }
+}

@@ -6,6 +6,7 @@ import { getSupportTypes } from "../../core/api/bookings.api";
 import { getDispatchZones } from "../../core/api/shipments.api";
 import api from "../../core/api/client";
 import { naira } from "../../lib/format";
+import { FestiveBanner } from "../../ui/festive/Festive";
 
 export const SYMPTOMS = [
   { label: "Won't charge", device: "Laptop" },
@@ -101,6 +102,8 @@ export default function Home() {
           </div>
         </div>
       </div>
+
+      <FestiveBanner />
 
       <Section title="Get it fixed">
         <Card variant="tonal" to="/fixbot">

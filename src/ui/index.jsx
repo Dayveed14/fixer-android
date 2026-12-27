@@ -5,6 +5,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import { useGoBack } from "../core/nav";
 import { setSystemBars } from "../core/native";
 import { MdArrowBack, MdChevronRight, MdErrorOutline, MdArrowDropDown, MdInfoOutline, MdCheckCircleOutline, MdWarningAmber, MdSearch, MdRadioButtonChecked, MdRadioButtonUnchecked } from "react-icons/md";
+import { FestiveLights } from "./festive/Festive";
 
 const cx = (...parts) => parts.filter(Boolean).join(" ");
 
@@ -42,6 +43,7 @@ export function AppBar({ title, subtitle, back, actions, variant, logo }) {
         {subtitle && <p>{subtitle}</p>}
       </div>
       {actions && <div className="appbar__actions">{actions}</div>}
+      <FestiveLights />
     </header>
   );
 }
