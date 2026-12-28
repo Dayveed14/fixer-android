@@ -1,5 +1,5 @@
-import api from "./client";
-import { clearSession, getToken, setSession } from "../session";
+import api, { TIMEOUTS } from "./client";
+import { clearSession, getStoredUser, getToken, setSession } from "../session";
 
 // Same endpoints as the web app; the token comes back because every
 // request from the app says X-Fixer-Client: android.
@@ -33,6 +33,28 @@ export async function changePassword({ currentPassword, newPassword }) {
   });
   if (data?.token) await setSession({ token: data.token });
   return data;
+}
+
+/* Your own profile photo (any role). The stored session keeps the link, so every screen shows it. */
+
+const rememberUser = (patch) => (getStoredUser() ? setSession({ user: { ...getStoredUser(), ...patch } }) : undefined);
+
+export async function uploadAvatar(photo) {
+  const form = new FormData();
+  form.append("avatar", photo, "photo.jpg");
+  const { data } = await api.put("/api/users/me/avatar", form, { timeout: TIMEOUTS.upload });
+  await rememberUser({ avatar_url: data.avatar_url });
+}
+
+export async function removeAvatar() {
+  await api.delete("/api/users/me/avatar");
+  await rememberUser({ avatar_url: null });
+}
+
+/** Catches up with changes made on the website, such as a new photo. */
+export async function refreshUser() {
+  const user = await getMe();
+  if (user?.id === getStoredUser()?.id) await rememberUser(user);
 }
 
 /* Forgot password (signed out). Same endpoints as the web app. */

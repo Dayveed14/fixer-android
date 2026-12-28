@@ -27,7 +27,7 @@ export default function AdminPeople() {
       ) : (
         <List>
           {list.map((u) => (
-            <ListItem key={u.id} avatar={<Avatar name={fullName(u)} />} title={fullName(u)} text={[u.email, u.phone].filter(Boolean).join(" · ")} trailing={<span className="t-body-sm">{formatDate(u.created_at, { year: false })}</span>} to={`/a/person/${u.id}`} />
+            <ListItem key={u.id} avatar={<Avatar name={fullName(u)} src={u.avatar_url} />} title={fullName(u)} text={[u.email, u.phone].filter(Boolean).join(" · ")} trailing={<span className="t-body-sm">{formatDate(u.created_at, { year: false })}</span>} to={`/a/person/${u.id}`} />
           ))}
         </List>
       )}

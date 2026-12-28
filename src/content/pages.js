@@ -52,7 +52,7 @@ export const PAGES = {
     "sections": [
       {
         "title": "1. Information we collect",
-        "body": "When you use Fixer, we collect the following types of information:\n\n• Account information: name, email address, phone number, and password when you register.\n• Device information: the make, model, and fault details of devices you submit for repair or diagnosis.\n• Usage data: pages visited, features used, diagnostic queries, and time spent on the platform.\n• Payment information: billing details processed securely through our payment partners. We do not store full card numbers.\n• Communications: messages sent to our support team or technicians through the platform."
+        "body": "When you use Fixer, we collect the following types of information:\n\n• Account information: name, email address, phone number, and password when you register, and a profile photo if you add one.\n• Device information: the make, model, and fault details of devices you submit for repair or diagnosis.\n• Usage data: pages visited, features used, diagnostic queries, and time spent on the platform.\n• Payment information: billing details processed securely through our payment partners. We do not store full card numbers.\n• Communications: messages sent to our support team or technicians through the platform."
       },
       {
         "title": "2. How we use your information",

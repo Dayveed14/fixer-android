@@ -227,7 +227,8 @@ export function Pill({ tone, icon, children }) {
   );
 }
 
-export function Avatar({ name = "", size }) {
+export function Avatar({ name = "", src, size }) {
+  const [broken, setBroken] = useState(null);
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -236,7 +237,7 @@ export function Avatar({ name = "", size }) {
     .join("");
   return (
     <span className={cx("avatar", size === "lg" && "avatar--lg")} aria-hidden="true">
-      {initials || "?"}
+      {src && src !== broken ? <img src={src} alt="" onError={() => setBroken(src)} /> : initials || "?"}
     </span>
   );
 }

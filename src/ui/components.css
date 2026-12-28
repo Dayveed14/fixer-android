@@ -696,7 +696,9 @@ select.field__input { padding-right: 44px; background: transparent; }
   color: var(--on-primary);
 }
 
-.avatar--lg { width: 72px; height: 72px; font-size: 28px; }
+.avatar { overflow: hidden; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.avatar--lg { width: 88px; height: 88px; font-size: 32px; }
 
 /* ── Stat tiles ────────────────────────────────────────────────── */
 .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

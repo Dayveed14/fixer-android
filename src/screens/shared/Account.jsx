@@ -1,17 +1,21 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MdNotificationsNone, MdLock, MdDevices, MdSmartToy, MdMenuBook, MdHelpOutline, MdLogout, MdHistory, MdMail, MdPhone } from "react-icons/md";
-import { AppBar, Avatar, List, ListItem, Pill, Screen, Section, useConfirm } from "../../ui";
-import { getStoredUser, homeFor } from "../../core/session";
+import { AppBar, Avatar, Button, List, ListItem, Pill, Screen, Section, useConfirm } from "../../ui";
+import { homeFor } from "../../core/session";
 import { logout } from "../../core/api/auth.api";
 import { useNotifications } from "../../core/notifications";
 import { fullName } from "../../lib/format";
+import ProfilePhotoSheet from "./ProfilePhotoSheet";
+import useUser from "./useUser";
 
 const ROLE_LABELS = { user: "Customer", technician: "Technician", admin: "Admin" };
 
 export default function Account() {
   const navigate = useNavigate();
   const confirm = useConfirm();
-  const user = getStoredUser();
+  const user = useUser();
+  const [editingPhoto, setEditingPhoto] = useState(false);
   const base = homeFor(user?.role);
   const { unread } = useNotifications();
 
@@ -24,7 +28,10 @@ export default function Account() {
   return (
     <Screen appBar={<AppBar title="Account" />}>
       <div className="profile-head">
-        <Avatar name={fullName(user)} size="lg" />
+        <Avatar name={fullName(user)} src={user?.avatar_url} size="lg" />
+        <Button variant="text" onClick={() => setEditingPhoto(true)}>
+          {user?.avatar_url ? "Change photo" : "Add photo"}
+        </Button>
         <h2>{fullName(user) || "Your account"}</h2>
         <Pill tone="primary">{ROLE_LABELS[user?.role] || user?.role}</Pill>
       </div>
@@ -69,6 +76,7 @@ export default function Account() {
         </List>
       </Section>
       <p className="center t-body-sm muted">Fixer for Android · v{import.meta.env.VITE_APP_VERSION || "1.0.0"}</p>
+      {editingPhoto && <ProfilePhotoSheet user={user} onClose={() => setEditingPhoto(false)} />}
     </Screen>
   );
 }

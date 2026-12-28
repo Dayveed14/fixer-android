@@ -1,7 +1,9 @@
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { MdPeople, MdEngineering, MdPersonAdd, MdArticle, MdVideoLibrary, MdPayments, MdPriceChange, MdSmartToy, MdNotificationsNone, MdLock, MdLogout, MdHelpOutline, MdWorkOutline } from "react-icons/md";
 import { AppBar, Avatar, List, ListItem, Pill, Screen, Section, useConfirm } from "../../ui";
-import { getStoredUser } from "../../core/session";
+import ProfilePhotoSheet from "../shared/ProfilePhotoSheet";
+import useUser from "../shared/useUser";
 import { logout } from "../../core/api/auth.api";
 import { useNotifications } from "../../core/notifications";
 import { fullName } from "../../lib/format";
@@ -9,7 +11,8 @@ import { fullName } from "../../lib/format";
 export default function AdminMore() {
   const navigate = useNavigate();
   const confirm = useConfirm();
-  const user = getStoredUser();
+  const user = useUser();
+  const [editingPhoto, setEditingPhoto] = useState(false);
   const { unread } = useNotifications();
 
   const signOut = async () => {
@@ -21,7 +24,7 @@ export default function AdminMore() {
   return (
     <Screen appBar={<AppBar title="More" />}>
       <List>
-        <ListItem avatar={<Avatar name={fullName(user)} />} title={fullName(user)} text={user?.email} trailing={<Pill tone="primary">Admin</Pill>} />
+        <ListItem avatar={<Avatar name={fullName(user)} src={user?.avatar_url} />} title={fullName(user)} text={user?.avatar_url ? "Tap to change your photo" : "Tap to add your photo"} trailing={<Pill tone="primary">Admin</Pill>} onClick={() => setEditingPhoto(true)} />
       </List>
 
       <Section title="Work">
@@ -61,6 +64,7 @@ export default function AdminMore() {
           <ListItem icon={<MdLogout />} leadTone="error" title="Sign out" onClick={signOut} />
         </List>
       </Section>
+      {editingPhoto && <ProfilePhotoSheet user={user} onClose={() => setEditingPhoto(false)} />}
     </Screen>
   );
 }

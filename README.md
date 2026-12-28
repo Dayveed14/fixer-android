@@ -202,7 +202,7 @@ exactly between the two repos:
 
 | App | Web |
 | --- | --- |
-| `src/core/utils/{schedule,useOpenSlots,bookingTypes,shipmentStatus,diagnosis,notificationLink,richText}.js` | `src/utils/…` |
+| `src/core/utils/{schedule,useOpenSlots,bookingTypes,avatarImage,shipmentStatus,diagnosis,notificationLink,richText}.js` | `src/utils/…` |
 | `src/core/utils/jobs.js` | `src/components/technician/jobs.js` |
 | `src/core/config/contact.js` | `src/config/contact.js` |
 | `src/core/seasonal/season.js` | `src/seasonal/season.js` |

@@ -54,7 +54,7 @@ export default function AdminPersonEdit() {
   return (
     <Screen appBar={<AppBar title="Edit account" back actions={<IconButton icon={<MdDelete />} label="Delete account" onClick={remove} />} />}>
       <div className="profile-head">
-        <Avatar name={fullName(person)} size="lg" />
+        <Avatar name={fullName(person)} src={person.avatar_url} size="lg" />
         <h2>{fullName(person)}</h2>
       </div>
       <List>
