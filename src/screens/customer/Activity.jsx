@@ -1,11 +1,10 @@
 import { useState } from "react";
-import { MdEvent, MdVideocam, MdCall, MdDesktopWindows, MdConfirmationNumber, MdHistory } from "react-icons/md";
+import { MdEvent, MdConfirmationNumber, MdHistory } from "react-icons/md";
 import { AppBar, Button, EmptyState, ErrorState, List, ListItem, Pill, Screen, SkeletonList, Tabs, useAsync, useRefreshOnFocus } from "../../ui";
 import api from "../../core/api/client";
 import { getStoredUser } from "../../core/session";
-import { CALL_LABELS, bookingTone, capitalize, formatDate, formatTime, ticketTone } from "../../lib/format";
-
-const CALL_ICONS = { video: <MdVideocam />, voice: <MdCall />, remote_desktop: <MdDesktopWindows /> };
+import { BOOKING_ICONS } from "../shared/bookingIcons";
+import { CALL_LABELS, bookingTitle, bookingTone, capitalize, formatDate, formatTime, ticketTone } from "../../lib/format";
 
 export default function Activity() {
   const user = getStoredUser();
@@ -38,18 +37,18 @@ export default function Activity() {
         <ErrorState message={error.message} onRetry={reload} />
       ) : tab === "appointments" ? (
         bookings.length === 0 ? (
-          <EmptyState icon={<MdEvent />} title="No appointments" action={<Button to="/c/book">Book a technician</Button>}>
-            Book a voice, video or remote session with a technician.
+          <EmptyState icon={<MdEvent />} title="No appointments" action={<Button to="/c/service">Book a service</Button>}>
+            Book a visit, a remote session or a call with a technician.
           </EmptyState>
         ) : (
           <List>
             {bookings.map((b) => (
               <ListItem
                 key={b.id}
-                icon={CALL_ICONS[b.support_type] || <MdEvent />}
+                icon={BOOKING_ICONS[b.support_type] || <MdEvent />}
                 over={b.booking_reference}
-                title={CALL_LABELS[b.support_type] || "Support call"}
-                text={`${formatDate(b.booking_date, { weekday: true })} · ${formatTime(b.booking_time)}`}
+                title={bookingTitle(b)}
+                text={`${b.service_name ? `${CALL_LABELS[b.support_type]} · ` : ""}${formatDate(b.booking_date, { weekday: true })} · ${formatTime(b.booking_time)}`}
                 trailing={<Pill tone={bookingTone(b.status)}>{capitalize(b.status)}</Pill>}
                 to={`/c/appointments/${b.id}`}
               />

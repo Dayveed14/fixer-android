@@ -4,6 +4,7 @@ import { AppBar, Chip, EmptyState, ErrorState, List, ListItem, Pill, Screen, Ske
 import { listShipments } from "../../core/api/shipments.api";
 import { statusLabel } from "../../core/utils/shipmentStatus";
 import { formatDate } from "../../lib/format";
+import { isMe } from "./assignees";
 import { ProgressDots } from "../shared/Timeline";
 
 /** What the admin should do next with a shipment, or null if nothing. */
@@ -12,7 +13,7 @@ export function adminNeeds(s) {
   if (a.can_quote && s.status === "diagnosis") return "Send quote";
   if (a.needs_technician) return "Start repair";
   if (a.awaiting_customer) return null;
-  if (a.awaiting_technician) return null;
+  if (a.awaiting_technician) return isMe(s.technician_id) && !s.with_specialist ? "Yours to repair" : null;
   if (s.status === "repair" && s.repair_outcome) return s.repair_outcome === "repaired" ? "Repaired: quality check" : "Can't repair: send back";
   if (s.status === "waiting_approval" && s.approval_status === "declined") return "Declined: send back";
   if (["pickup_scheduled", "courier_assigned", "device_collected", "quality_check"].includes(s.status)) return "Move on";
@@ -21,6 +22,7 @@ export function adminNeeds(s) {
 
 function waiting(s) {
   const a = s.next_actions || {};
+  if (s.with_specialist) return "With specialist";
   if (a.awaiting_customer) return "Waiting for customer";
   if (a.awaiting_technician) return "With technician";
   if (s.status === "ready_for_delivery") return "Out for delivery";
@@ -38,7 +40,7 @@ export default function AdminRepairs() {
   );
 
   return (
-    <Screen appBar={<AppBar title="Repairs" subtitle="Mail-in devices" />}>
+    <Screen appBar={<AppBar title="Repairs" subtitle="Devices you've collected" />}>
       <div className="chips">
         <Chip selected={filter === "action"} onClick={() => setFilter("action")}>
           Needs action ({all.filter(adminNeeds).length})

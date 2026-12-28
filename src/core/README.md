@@ -8,7 +8,8 @@ make the same change in the other.
 | --- | --- | --- |
 | `api/*.api.js` | `src/api/*.api.js` | identical |
 | `api/client.js` | `src/api/client.js` | **adapted:** Bearer token instead of cookie, `X-Fixer-Client: android` |
-| `utils/schedule.js`, `shipmentStatus.js`, `diagnosis.js`, `notificationLink.js`, `richText.js` | `src/utils/` | identical (+ tests) |
+| `utils/schedule.js`, `useOpenSlots.js`, `bookingTypes.js`, `shipmentStatus.js`, `diagnosis.js`, `notificationLink.js`, `richText.js` | `src/utils/` | identical (+ tests) |
+| `config/contact.js` | `src/config/contact.js` | identical |
 | `utils/jobs.js` | `src/components/technician/jobs.js` | identical (+ tests) |
 | `session.js`, `paystack.js`, `native.js` | — | app-only |
 

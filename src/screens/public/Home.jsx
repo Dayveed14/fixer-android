@@ -1,8 +1,9 @@
 import { useNavigate, Link } from "react-router-dom";
-import { MdSmartToy, MdHeadsetMic, MdLocalShipping, MdPlayArrow, MdArticle, MdArrowForward } from "react-icons/md";
+import { MdSmartToy, MdHeadsetMic, MdLocalShipping, MdPlayArrow, MdArticle, MdArrowForward, MdHandyman } from "react-icons/md";
 import { AppBar, Button, Card, Chip, Screen, Section, useAsync } from "../../ui";
 import FixBotMascot from "../../ui/fixbot/FixBotMascot";
 import { getSupportTypes } from "../../core/api/bookings.api";
+import { getServices } from "../../core/api/services.api";
 import { getDispatchZones } from "../../core/api/shipments.api";
 import api from "../../core/api/client";
 import { naira } from "../../lib/format";
@@ -20,7 +21,8 @@ export const SYMPTOMS = [
 
 export function usePrices() {
   return useAsync(async () => {
-    const [types, zones] = await Promise.allSettled([getSupportTypes(), getDispatchZones()]);
+    const [types, zones, services] = await Promise.allSettled([getSupportTypes(), getDispatchZones(), getServices()]);
+    const labour = services.status === "fulfilled" && Array.isArray(services.value) ? services.value.map((s) => Number(s.labour)).filter((n) => n > 0) : [];
     const amounts = types.status === "fulfilled" ? types.value.map((t) => Number(t.amount)).filter((n) => n > 0) : [];
     const zoneList = zones.status === "fulfilled" ? zones.value?.zones || [] : [];
     const fees = zoneList.map((z) => Number(z.fee)).filter((n) => n > 0);
@@ -28,6 +30,7 @@ export function usePrices() {
       call: amounts.length ? Math.min(...amounts) : null,
       pickup: fees.length ? Math.min(...fees) : null,
       zones: zoneList.length || null,
+      service: labour.length ? Math.min(...labour) : null,
     };
   });
 }
@@ -85,8 +88,8 @@ export default function Home() {
       <div className="brand-head">
         <div className="home-hero">
           <div>
-            <h2>Broken device? Bring it to the bench.</h2>
-            <p>Abuja's repair shop in your pocket.</p>
+            <h2>Broken device? No trip to a shop.</h2>
+            <p>We fix it remotely, come to you in Abuja, or collect it.</p>
           </div>
           <FixBotMascot size={104} />
         </div>
@@ -120,6 +123,22 @@ export default function Home() {
             </span>
           </div>
         </Card>
+        <Card variant="tonal" to="/services">
+          <div className="route-card">
+            <span className="route-card__icon">
+              <MdHandyman />
+            </span>
+            <div className="route-card__body">
+              <strong>Services and prices</strong>
+              <span>We come to you, connect remotely or collect it</span>
+            </div>
+            {prices?.service && (
+              <span className="route-card__price">
+                from<b>{naira(prices.service)}</b>
+              </span>
+            )}
+          </div>
+        </Card>
         <Card variant="tonal" to="/login" state={{ from: "/c/book" }}>
           <div className="route-card">
             <span className="route-card__icon">
@@ -127,7 +146,7 @@ export default function Home() {
             </span>
             <div className="route-card__body">
               <strong>Talk to a technician</strong>
-              <span>Voice, video or remote, 8am to 10pm</span>
+              <span>Voice, video or remote session</span>
             </div>
             {prices?.call && (
               <span className="route-card__price">
@@ -160,7 +179,7 @@ export default function Home() {
             <li>
               <div>
                 <strong>We collect it</strong>
-                <span>Pick a time; a rider comes to you.</span>
+                <span>Pick a time and we come to you.</span>
               </div>
             </li>
             <li>

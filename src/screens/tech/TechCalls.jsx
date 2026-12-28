@@ -1,12 +1,11 @@
 import { useState } from "react";
-import { MdCall, MdVideocam, MdDesktopWindows, MdEventAvailable } from "react-icons/md";
+import { MdEventAvailable } from "react-icons/md";
 import { AppBar, EmptyState, List, ListItem, Notice, Pill, Screen, Section, SkeletonList, Tabs } from "../../ui";
 import { nowInBusinessTz } from "../../core/utils/schedule";
-import { CALL_LABELS, bookingTone, capitalize, formatDate, formatTime, dayKey } from "../../lib/format";
+import { bookingTitle, bookingTone, capitalize, formatDate, formatTime, dayKey } from "../../lib/format";
+import { BOOKING_ICONS } from "../shared/bookingIcons";
 import useJobs from "./useJobs";
 import { AppointmentSheet } from "./JobSheets";
-
-const ICONS = { voice: <MdCall />, video: <MdVideocam />, remote_desktop: <MdDesktopWindows /> };
 
 function Group({ title, items, onOpen }) {
   if (!items.length) return null;
@@ -16,11 +15,11 @@ function Group({ title, items, onOpen }) {
         {items.map((b) => (
           <ListItem
             key={b.id}
-            icon={ICONS[b.support_type]}
+            icon={BOOKING_ICONS[b.support_type]}
             leadTone={b.status === "confirmed" ? undefined : "muted"}
             over={`${formatDate(b.booking_date, { weekday: true, year: false })} · ${formatTime(b.booking_time)}`}
             title={b.customer_name}
-            text={`${CALL_LABELS[b.support_type]}${b.issue_summary ? `: ${b.issue_summary}` : ""}`}
+            text={`${bookingTitle(b)}${b.issue_summary ? `: ${b.issue_summary}` : ""}`}
             trailing={<Pill tone={bookingTone(b.status)}>{capitalize(b.status)}</Pill>}
             onClick={() => onOpen(b)}
           />
@@ -41,7 +40,7 @@ export default function TechCalls() {
   const past = sorted.filter((b) => !["confirmed", "pending"].includes(b.status)).reverse();
 
   return (
-    <Screen appBar={<AppBar title="Calls" subtitle="Voice, video and remote sessions" />}>
+    <Screen appBar={<AppBar title="Bookings" subtitle="Visits, calls and remote sessions" />}>
       <Tabs
         value={tab}
         onChange={setTab}
@@ -59,8 +58,8 @@ export default function TechCalls() {
         <SkeletonList />
       ) : tab === "upcoming" ? (
         live.length === 0 ? (
-          <EmptyState icon={<MdEventAvailable />} title="No calls coming up">
-            Calls the admin assigns to you show up here.
+          <EmptyState icon={<MdEventAvailable />} title="Nothing coming up">
+            Visits and calls the admin assigns to you show up here.
           </EmptyState>
         ) : (
           <>
@@ -70,7 +69,7 @@ export default function TechCalls() {
           </>
         )
       ) : past.length === 0 ? (
-        <EmptyState icon={<MdEventAvailable />} title="No past calls" />
+        <EmptyState icon={<MdEventAvailable />} title="No past bookings" />
       ) : (
         <Group title="" items={past} onOpen={setOpen} />
       )}

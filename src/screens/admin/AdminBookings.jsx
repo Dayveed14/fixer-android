@@ -1,13 +1,15 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MdCall, MdVideocam, MdDesktopWindows, MdEventAvailable, MdPersonAdd } from "react-icons/md";
+import { MdCall, MdVideocam, MdEventAvailable, MdPersonAdd, MdMap } from "react-icons/md";
 import { AppBar, Button, Card, EmptyState, ErrorState, List, ListItem, Notice, Pill, Screen, Sheet, SkeletonList, Tabs, useAsync, useRefreshOnFocus, useSnack, PickerField } from "../../ui";
 import api from "../../core/api/client";
-import { CALL_LABELS, bookingTone, capitalize, formatDate, formatTime, naira, telHref } from "../../lib/format";
+import { mapsLink, visitAddress } from "../../core/utils/bookingTypes";
+import { BOOKING_ICONS } from "../shared/bookingIcons";
+import { assigneeOptions, isMe, listAssignees } from "./assignees";
+import { CALL_LABELS, bookingTitle, bookingTone, capitalize, formatDate, formatTime, naira, telHref } from "../../lib/format";
 import { openExternal } from "../../core/native";
 import { callPath } from "../../core/api/video.api";
 
-const ICONS = { voice: <MdCall />, video: <MdVideocam />, remote_desktop: <MdDesktopWindows /> };
 const isOpen = (b) => !["cancelled", "completed", "missed"].includes(String(b.status).toLowerCase());
 
 function BookingSheet({ booking, technicians, onClose, onChanged }) {
@@ -22,7 +24,7 @@ function BookingSheet({ booking, technicians, onClose, onChanged }) {
     setError(null);
     try {
       await api.patch(`/api/bookings/${booking.id}/assign`, { technician_id: Number(techId) });
-      snack("Technician assigned");
+      snack(isMe(techId) ? "Assigned to you. It's under More → My jobs." : "Technician assigned");
       onChanged();
       onClose();
     } catch (err) {
@@ -32,10 +34,18 @@ function BookingSheet({ booking, technicians, onClose, onChanged }) {
   };
 
   return (
-    <Sheet open onClose={onClose} title={CALL_LABELS[booking.support_type] || "Booking"} subtitle={`${booking.booking_reference} · ${formatDate(booking.booking_date, { weekday: true, year: false })}, ${formatTime(booking.booking_time)}`}>
+    <Sheet open onClose={onClose} title={bookingTitle(booking)} subtitle={`${booking.booking_reference} · ${formatDate(booking.booking_date, { weekday: true, year: false })}, ${formatTime(booking.booking_time)}`}>
       <Card variant="tonal">
         <p className="card__title">{booking.customer_name}</p>
-        <p className="card__text">{booking.issue_summary || booking.device || "No details given"}</p>
+        {booking.service_name && <p className="card__text">{CALL_LABELS[booking.support_type]}</p>}
+        <p className="card__text">{[booking.device, booking.issue_summary].filter(Boolean).join(" · ") || "No details given"}</p>
+        {booking.support_type === "visit" && (
+          <p className="card__text">
+            {visitAddress(booking)}
+            <br />
+            Labour {naira(booking.labour_amount)} + transport {naira(booking.transport_fee)}
+          </p>
+        )}
         <div className="row" style={{ marginTop: 8, flexWrap: "wrap" }}>
           <Pill tone={bookingTone(booking.status)}>{capitalize(booking.status)}</Pill>
           <Pill tone={booking.payment_status === "paid" ? "ok" : "warn"}>{naira(booking.amount)} {booking.payment_status}</Pill>
@@ -46,6 +56,11 @@ function BookingSheet({ booking, technicians, onClose, onChanged }) {
           Call {booking.customer_phone}
         </Button>
       )}
+      {booking.support_type === "visit" && (
+        <Button variant="tonal" icon={<MdMap />} onClick={() => openExternal(mapsLink(booking))}>
+          Open map
+        </Button>
+      )}
       {booking.support_type === "video" && booking.status === "confirmed" && (
         <Button variant="tonal" icon={<MdVideocam />} onClick={() => { onClose(); navigate(callPath(booking.id)); }}>
           Join video call
@@ -53,11 +68,10 @@ function BookingSheet({ booking, technicians, onClose, onChanged }) {
       )}
       {isOpen(booking) && (
         <>
-          <PickerField label="Technician" sheetTitle="Choose a technician" value={techId} onChange={(v) => setTechId(String(v))} placeholder="Choose a technician" options={technicians.map((t) => ({ value: String(t.id), label: `${t.first_name} ${t.last_name}` }))} />
-          {technicians.length === 0 && <Notice tone="warn">No technicians yet. Add one under More → Technicians.</Notice>}
+          <PickerField label="Who does it" sheetTitle="Who does it?" value={techId} onChange={(v) => setTechId(String(v))} placeholder="Choose yourself or a technician" options={assigneeOptions(technicians)} />
           {error && <Notice tone="error">{error}</Notice>}
           <Button size="lg" icon={<MdPersonAdd />} disabled={!techId || String(booking.technician_id) === techId} loading={busy} onClick={assign}>
-            {booking.technician_id ? "Reassign" : "Assign technician"}
+            {booking.technician_id ? "Reassign" : "Assign"}
           </Button>
         </>
       )}
@@ -69,7 +83,7 @@ export default function AdminBookings() {
   const [tab, setTab] = useState("unassigned");
   const [open, setOpen] = useState(null);
   const { data, error, loading, reload } = useAsync(async () => {
-    const [bookings, technicians] = await Promise.all([api.get("/api/bookings").then((r) => r.data), api.get("/api/users/technicians").then((r) => r.data)]);
+    const [bookings, technicians] = await Promise.all([api.get("/api/bookings").then((r) => r.data), listAssignees()]);
     return { bookings, technicians };
   });
   useRefreshOnFocus(reload);
@@ -83,7 +97,7 @@ export default function AdminBookings() {
   const list = lists[tab];
 
   return (
-    <Screen appBar={<AppBar title="Bookings" subtitle="Calls and remote sessions" />}>
+    <Screen appBar={<AppBar title="Bookings" subtitle="Visits, remote sessions and calls" />}>
       <Tabs
         value={tab}
         onChange={setTab}
@@ -104,11 +118,11 @@ export default function AdminBookings() {
           {list.map((b) => (
             <ListItem
               key={b.id}
-              icon={ICONS[b.support_type]}
+              icon={BOOKING_ICONS[b.support_type]}
               leadTone={isOpen(b) && !b.technician_id ? "warn" : undefined}
               over={`${formatDate(b.booking_date, { weekday: true, year: false })} · ${formatTime(b.booking_time)}`}
               title={b.customer_name}
-              text={b.technician_name ? `${CALL_LABELS[b.support_type]} · ${b.technician_name}` : `${CALL_LABELS[b.support_type]} · Unassigned`}
+              text={`${bookingTitle(b)} · ${isMe(b.technician_id) ? "You" : b.technician_name || "Unassigned"}`}
               trailing={<Pill tone={bookingTone(b.status)}>{capitalize(b.status)}</Pill>}
               onClick={() => setOpen(b)}
             />

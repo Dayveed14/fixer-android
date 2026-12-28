@@ -3,20 +3,33 @@
    Mirrors fixer-backend/utils/schedule.js so the pickers only offer
    times the server will accept. The server re-checks everything.
 
-   - Working hours: 8:00 AM – 10:00 PM, Abuja time (Africa/Lagos), no
-     matter what timezone the customer's device is set to.
-   - Today: only slots far enough ahead of "now" are offered. At 9 PM,
-     nothing is left today — the customer has to pick another day.
+   - Working hours: Mon–Sat 9:00 AM – 5:00 PM, Sun 12:00 PM – 5:00 PM,
+     Abuja time (Africa/Lagos), no matter what timezone the customer's
+     device is set to. To change them, edit BUSINESS_HOURS here AND in
+     the backend, plus HOURS_SUMMARY.
+   - Today: only slots far enough ahead of "now" are offered. After
+     closing, the customer has to pick another day.
+   - Times someone else has taken come from the server: useOpenSlots.js.
 =========================== */
 
 export const BUSINESS_TIMEZONE = "Africa/Lagos";
-const OPEN_MINUTES = 8 * 60;
-const CLOSE_MINUTES = 22 * 60;
+const WEEKDAY_HOURS = { open: 9 * 60, close: 17 * 60 };
+// 0 = Sunday
+const BUSINESS_HOURS = {
+  0: { open: 12 * 60, close: 17 * 60 },
+  1: WEEKDAY_HOURS,
+  2: WEEKDAY_HOURS,
+  3: WEEKDAY_HOURS,
+  4: WEEKDAY_HOURS,
+  5: WEEKDAY_HOURS,
+  6: WEEKDAY_HOURS,
+};
+export const HOURS_SUMMARY = "Mon – Sat 9am – 5pm, Sun 12pm – 5pm";
 const SLOT_INTERVAL_MINUTES = 30;
 export const MAX_DAYS_AHEAD = 30;
 
-export const LEAD_MINUTES = { booking: 60, pickup: 120 };
-export const DURATION_MINUTES = { booking: 30, pickup: 60 };
+export const LEAD_MINUTES = { booking: 60, visit: 120, pickup: 120 };
+export const DURATION_MINUTES = { booking: 30, visit: 120, pickup: 60 };
 
 const pad = (n) => String(n).padStart(2, "0");
 const minutesToTime = (m) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
@@ -64,10 +77,22 @@ function daysBetween(from, to) {
   return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86400000);
 }
 
-export function allSlots(kind = "booking") {
+function hoursFor(date) {
+  const [y, m, d] = date.split("-").map(Number);
+  return BUSINESS_HOURS[new Date(Date.UTC(y, m - 1, d)).getUTCDay()];
+}
+
+/** "9:00 AM – 5:00 PM" for a date. */
+export function hoursLabel(date) {
+  const { open, close } = hoursFor(date);
+  return `${formatSlot(minutesToTime(open))} – ${formatSlot(minutesToTime(close))}`;
+}
+
+export function allSlots(kind, date) {
+  const { open, close } = hoursFor(date);
   const duration = DURATION_MINUTES[kind] ?? DURATION_MINUTES.booking;
   const slots = [];
-  for (let m = OPEN_MINUTES; m + duration <= CLOSE_MINUTES; m += SLOT_INTERVAL_MINUTES) {
+  for (let m = open; m + duration <= close; m += SLOT_INTERVAL_MINUTES) {
     slots.push(minutesToTime(m));
   }
   return slots;
@@ -80,7 +105,7 @@ export function availableSlots(date, kind = "booking", now = new Date()) {
   const today = nowInBusinessTz(now);
   const diff = daysBetween(today.date, date);
   if (diff < 0 || diff > MAX_DAYS_AHEAD) return [];
-  return allSlots(kind).filter((slot) => diff > 0 || parseTime(slot) >= today.minutes + lead);
+  return allSlots(kind, date).filter((slot) => diff > 0 || parseTime(slot) >= today.minutes + lead);
 }
 
 /** Is a calendar day selectable at all (has at least one slot left)? */

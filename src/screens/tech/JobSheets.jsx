@@ -1,12 +1,14 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MdCall, MdVideocam, MdOpenInNew, MdDesktopWindows, MdCheckCircle, MdEventBusy, MdBuild, MdReportProblem } from "react-icons/md";
+import { MdCall, MdVideocam, MdOpenInNew, MdDesktopWindows, MdCheckCircle, MdEventBusy, MdBuild, MdReportProblem, MdMap } from "react-icons/md";
 import { Button, Card, Notice, Pill, SelectField, Sheet, TextField, useSnack } from "../../ui";
-import { reportRepair, setAppointmentStatus, setTicketStatus, startRemoteSession } from "../../core/api/technician.api";
+import { reportRepair, setAppointmentStatus, setTicketStatus, startRemoteSession, takeDeviceIn } from "../../core/api/technician.api";
 import { CALL_TYPES, whatsappNumber } from "../../core/utils/jobs";
+import { mapsLink, visitAddress } from "../../core/utils/bookingTypes";
+import { getStoredUser } from "../../core/session";
 import { openExternal } from "../../core/native";
 import { callPath } from "../../core/api/video.api";
-import { CALL_LABELS, capitalize, formatDate, formatTime, telHref, ticketTone, bookingTone } from "../../lib/format";
+import { bookingTitle, capitalize, formatDate, formatTime, telHref, ticketTone, bookingTone } from "../../lib/format";
 
 const MESH_URL = import.meta.env.VITE_MESHCENTRAL_WEB_URL || "";
 
@@ -28,15 +30,42 @@ function useRun(onDone) {
   return { busy, error, run };
 }
 
-/* Booked call: the right way to start each kind, then finish it. */
+const DEVICE_TYPES = ["Laptop", "Desktop PC", "Smartphone", "Tablet", "Other"];
+
+/* On a visit: the device has to leave with you, so turn the visit into a repair. */
+function TakeInForm({ booking, onBack, onDone }) {
+  const [f, setF] = useState({ device: "Laptop", brand: booking.device || "", fault: booking.issue_summary || booking.service_name || "" });
+  const { busy, error, run } = useRun();
+  const set = (k) => (e) => setF((x) => ({ ...x, [k]: e.target.value }));
+
+  return (
+    <>
+      <Notice>It's added to Repairs with no pickup fee, and this visit is completed.</Notice>
+      <SelectField label="Device type" value={f.device} onChange={set("device")} options={DEVICE_TYPES} />
+      <TextField label="Brand and model" value={f.brand} onChange={set("brand")} maxLength={120} />
+      <TextField label="What's wrong" multiline rows={3} value={f.fault} onChange={set("fault")} maxLength={500} />
+      {error && <Notice tone="error">{error}</Notice>}
+      <Button size="lg" icon={<MdBuild />} loading={busy} disabled={!f.brand.trim() || !f.fault.trim()} onClick={() => run(async () => { await takeDeviceIn(booking.id, { device: f.device, brand: f.brand.trim(), fault: f.fault.trim() }); onDone(); })}>
+        Take device
+      </Button>
+      <Button variant="text" disabled={busy} onClick={onBack}>
+        Back
+      </Button>
+    </>
+  );
+}
+
+/* Booked visit or call: the right way to start each kind, then finish it. */
 export function AppointmentSheet({ booking, onClose, onChanged }) {
   const snack = useSnack();
   const navigate = useNavigate();
   const [remoteSent, setRemoteSent] = useState(false);
+  const [taking, setTaking] = useState(false);
   const { busy, error, run } = useRun();
   if (!booking) return null;
 
   const live = booking.status === "confirmed";
+  const isVisit = booking.support_type === "visit";
   const wa = whatsappNumber(booking.customer_phone);
 
   const finish = (status) =>
@@ -48,19 +77,27 @@ export function AppointmentSheet({ booking, onClose, onChanged }) {
     });
 
   return (
-    <Sheet open onClose={onClose} title={CALL_TYPES[booking.support_type]?.label || CALL_LABELS[booking.support_type] || "Appointment"} subtitle={`${booking.booking_reference} · ${formatDate(booking.booking_date, { weekday: true, year: false })}, ${formatTime(booking.booking_time)}`}>
+    <Sheet open onClose={onClose} title={bookingTitle(booking)} subtitle={`${booking.booking_reference} · ${formatDate(booking.booking_date, { weekday: true, year: false })}, ${formatTime(booking.booking_time)}`}>
       <Card variant="tonal">
         <p className="card__title">{booking.customer_name}</p>
-        <p className="card__text">{booking.issue_summary || booking.device || "No details given"}</p>
+        {booking.service_name && <p className="card__text">{CALL_TYPES[booking.support_type]?.label}</p>}
+        <p className="card__text">{[booking.device, booking.issue_summary].filter(Boolean).join(" · ") || "No details given"}</p>
+        {isVisit && <p className="card__text">{visitAddress(booking)}</p>}
         <div style={{ marginTop: 8 }}>
           <Pill tone={bookingTone(booking.status)}>{capitalize(booking.status)}</Pill>
         </div>
       </Card>
 
-      {live && booking.support_type === "voice" &&
+      {live && isVisit && !taking && (
+        <Button size="lg" icon={<MdMap />} onClick={() => openExternal(mapsLink(booking))}>
+          Open map
+        </Button>
+      )}
+
+      {live && !taking && (isVisit || booking.support_type === "voice") &&
         (booking.customer_phone ? (
           <div className="btn-row">
-            <Button size="lg" className="grow" icon={<MdCall />} onClick={() => openExternal(telHref(booking.customer_phone))}>
+            <Button size="lg" className="grow" variant={isVisit ? "tonal" : "filled"} icon={<MdCall />} onClick={() => openExternal(telHref(booking.customer_phone))}>
               Call {booking.customer_phone}
             </Button>
             {wa && (
@@ -101,9 +138,26 @@ export function AppointmentSheet({ booking, onClose, onChanged }) {
           </Button>
         ))}
 
+      {live && isVisit &&
+        (taking ? (
+          <TakeInForm
+            booking={booking}
+            onBack={() => setTaking(false)}
+            onDone={() => {
+              snack("Device taken in. It's now under Repairs.");
+              onChanged();
+              onClose();
+            }}
+          />
+        ) : (
+          <Button variant="outlined" icon={<MdBuild />} disabled={busy} onClick={() => setTaking(true)}>
+            Take device for repair
+          </Button>
+        ))}
+
       {error && <Notice tone="error">{error}</Notice>}
 
-      {live && (
+      {live && !taking && (
         <div className="btn-row">
           <Button className="grow" variant="success" icon={<MdCheckCircle />} disabled={busy} onClick={() => finish("completed")}>
             Mark completed
@@ -125,12 +179,13 @@ export function RepairSheet({ repair, onClose, onChanged }) {
   const { busy, error, run } = useRun();
   if (!repair) return null;
 
+  const isAdmin = getStoredUser()?.role === "admin";
   const open = repair.status === "repair" && !repair.repair_outcome;
 
   const submit = (outcome) =>
     run(async () => {
       await reportRepair(repair.id, { outcome, note: note.trim() || undefined });
-      snack(outcome === "repaired" ? "Marked repaired. The admin will take it from here." : "Sent to the admin");
+      snack(outcome !== "repaired" ? "Marked as can't repair" : isAdmin ? "Marked repaired. Carry on under Repairs." : "Marked repaired. The admin will take it from here.");
       onChanged();
       onClose();
     });
@@ -149,12 +204,12 @@ export function RepairSheet({ repair, onClose, onChanged }) {
       <Notice>The customer has approved and paid. No amount is needed from you.</Notice>
 
       {!open ? (
-        <Notice tone="ok">{repair.repair_outcome === "repaired" ? "You marked this repaired" : repair.repair_outcome === "unrepairable" ? "You marked this can't be repaired" : "Finished"}. Waiting on the admin.</Notice>
+        <Notice tone="ok">{repair.repair_outcome === "repaired" ? "You marked this repaired" : repair.repair_outcome === "unrepairable" ? "You marked this can't be repaired" : "Finished"}. {isAdmin ? "Carry on under Repairs." : "Waiting on the admin."}</Notice>
       ) : mode === "unrepairable" ? (
         <>
           <TextField label="Why can't it be repaired?" multiline rows={4} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} supporting="e.g. Motherboard is cracked; part not available" />
           <Button size="lg" variant="danger" disabled={!note.trim()} loading={busy} onClick={() => submit("unrepairable")}>
-            Send to admin
+            {isAdmin ? "Save" : "Send to admin"}
           </Button>
           <Button variant="text" onClick={() => setMode(null)}>
             Back
@@ -162,7 +217,7 @@ export function RepairSheet({ repair, onClose, onChanged }) {
         </>
       ) : (
         <>
-          <TextField label="Note for the admin (optional)" multiline rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
+          <TextField label={isAdmin ? "Note (optional)" : "Note for the admin (optional)"} multiline rows={3} value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} />
           <Button size="lg" variant="success" icon={<MdBuild />} loading={busy} onClick={() => submit("repaired")}>
             Mark repaired
           </Button>

@@ -34,6 +34,10 @@ export const sendQuote = (id, { diagnosis, repair_cost }) =>
     .post(`/api/shipments/${encodeURIComponent(id)}/quote`, { diagnosis, repair_cost })
     .then((r) => r.data);
 
+/** Admin: { action: "send", name, cost } or { action: "return" }. */
+export const updateSpecialist = (id, body) =>
+  api.post(`/api/shipments/${encodeURIComponent(id)}/specialist`, body).then((r) => r.data);
+
 /** Customer: "approve" (with payment) or "decline" (with payment if required). */
 export const respondToQuote = (id, { decision, payment_reference }) =>
   api

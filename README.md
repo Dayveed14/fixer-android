@@ -166,10 +166,10 @@ Until then, those links simply open in the browser.
 
 | Role | Tabs | Highlights |
 | --- | --- | --- |
-| Guest | Home · FixBot · Learn · Help · Sign in | Live prices, FixBot diagnosis, guides, contact form |
-| Customer | Home · Get help · Repairs · Activity · Account | Book a call, join video calls in the app, send a device in (area picker with fees), approve and pay quotes, confirm delivery, rate jobs, devices, notifications |
-| Technician | Today · Jobs · Calls · Repairs · Account | Call / WhatsApp / in-app video / remote session, mark calls done, report repairs |
-| Admin | Home · Bookings · Repairs · Tickets · More | Assign technicians, move repairs along, send quotes, tickets, people, payments & alerts, pricing, articles and videos |
+| Guest | Home · FixBot · Learn · Help · Sign in | Services and prices, FixBot diagnosis, guides, contact form |
+| Customer | Home · Get help · Repairs · Activity · Account | Book a service (remote, home/office visit or pickup) and pay upfront, book a call, join video calls in the app, send a device in (area picker with fees), approve and pay quotes, confirm delivery, rate jobs, devices, notifications |
+| Technician | Today · Jobs · Bookings · Repairs · Account | Visit address and map, take a device in for repair, call / WhatsApp / in-app video / remote session, mark bookings done, report repairs |
+| Admin | Home · Bookings · Repairs · Tickets · More | Assign work to yourself or a technician, My jobs, specialist tracking, move repairs along, send quotes, tickets, people, payments & alerts, pricing, articles and videos |
 
 Every role can change their password under Account, and reset it from the
 sign-in screen.
@@ -202,10 +202,11 @@ exactly between the two repos:
 
 | App | Web |
 | --- | --- |
-| `src/core/utils/{schedule,shipmentStatus,diagnosis,notificationLink,richText}.js` | `src/utils/…` |
+| `src/core/utils/{schedule,useOpenSlots,bookingTypes,shipmentStatus,diagnosis,notificationLink,richText}.js` | `src/utils/…` |
 | `src/core/utils/jobs.js` | `src/components/technician/jobs.js` |
+| `src/core/config/contact.js` | `src/config/contact.js` |
 | `src/core/seasonal/season.js` | `src/seasonal/season.js` |
-| `src/core/api/{bookings,shipments,payments,technician,pricing,diagnosis,video}.api.js` | `src/api/…` |
+| `src/core/api/{bookings,services,shipments,payments,technician,pricing,diagnosis,video}.api.js` | `src/api/…` |
 
 When you change one, copy it to the other, then run `npm run check-shared`
 (it expects the web repo at `../fixer-vite`, or pass its path).

@@ -1,15 +1,14 @@
 import { useMemo, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { MdCheck, MdPhoneAndroid, MdLaptop, MdTablet, MdDesktopWindows, MdDevicesOther } from "react-icons/md";
 import { AppBar, Button, Card, Checkbox, ErrorState, Loading, Notice, PickerField, Screen, Section, TextField, useAsync } from "../../ui";
-import { createShipment, getDispatchZones } from "../../core/api/shipments.api";
+import { createShipment, getDispatchZones, getPickupSlots } from "../../core/api/shipments.api";
 import { initializePayment } from "../../core/api/payments.api";
 import { availableSlots, formatSlot, parseTime } from "../../core/utils/schedule";
 import { payWithPaystack } from "../../core/paystack";
 import { getStoredUser } from "../../core/session";
 import { formatDate, fullName, naira } from "../../lib/format";
 import DayTimePicker from "../shared/DayTimePicker";
-import { Link } from "react-router-dom";
 
 const DEVICES = [
   { value: "Smartphone", icon: <MdPhoneAndroid /> },
@@ -29,10 +28,11 @@ const STEPS = ["Device", "Address", "Time", "Pay"];
 
 export default function Pickup() {
   const navigate = useNavigate();
+  const { state } = useLocation();
   const user = getStoredUser();
   const { data: zoneData, error: zonesError, loading, reload } = useAsync(getDispatchZones);
   const [step, setStep] = useState(0);
-  const [f, setF] = useState({ device: "", brand: "", fault: "", zone: "", address: "", phone: user?.phone || "", notes: "", agree: false });
+  const [f, setF] = useState({ device: "", brand: "", fault: state?.fault || "", zone: "", address: "", phone: user?.phone || "", notes: "", agree: false });
   const [when, setWhen] = useState({ date: null, time: null });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -98,6 +98,10 @@ export default function Pickup() {
     } catch (err) {
       setError(err.message);
       setBusy(false);
+      if (err.code === "SLOT_TAKEN") {
+        setWhen((w) => ({ ...w, time: null }));
+        setStep(2);
+      }
     }
   };
 
@@ -159,17 +163,17 @@ export default function Pickup() {
           <Section title="Where should we collect it?">
             <PickerField label="Area in Abuja" sheetTitle="Choose your area" searchable value={f.zone} onChange={(zoneId) => setF((x) => ({ ...x, zone: zoneId }))} placeholder="Choose your area" options={zoneOptions} supporting={zone ? `Pickup fee ${naira(zone.fee)}` : "The pickup fee depends on the area"} />
             <TextField label="Street address" multiline rows={2} value={f.address} onChange={set("address")} autoComplete="street-address" maxLength={300} />
-            <TextField label="Phone for the rider" type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" maxLength={30} />
-            <TextField label="Notes for the rider (optional)" value={f.notes} onChange={set("notes")} supporting="Landmark, gate code…" maxLength={500} />
+            <TextField label="Phone number for pickup" type="tel" inputMode="tel" value={f.phone} onChange={set("phone")} autoComplete="tel" maxLength={30} />
+            <TextField label="Directions or notes (optional)" value={f.notes} onChange={set("notes")} supporting="Landmark, gate code…" maxLength={500} />
           </Section>
         ))}
 
       {step === 2 && (
         <Section title="When should we come?">
           <p className="muted" style={{ margin: 0 }}>
-            One-hour pickup windows, Abuja time.
+            We arrive within the hour after the time you pick.
           </p>
-          <DayTimePicker kind="pickup" date={when.date} time={when.time} onChange={setWhen} formatTimeLabel={(s) => formatSlot(s)} />
+          <DayTimePicker kind="pickup" fetchSlots={getPickupSlots} date={when.date} time={when.time} onChange={setWhen} />
         </Section>
       )}
 
@@ -212,7 +216,7 @@ export default function Pickup() {
 
       <div className="wizard-foot">
         {step > 0 && (
-          <Button variant="outlined" onClick={() => setStep(step - 1)} disabled={busy}>
+          <Button variant="outlined" onClick={() => setStep(step - 1)} disabled={busy || Boolean(paidRef)}>
             Back
           </Button>
         )}

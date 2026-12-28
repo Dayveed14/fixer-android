@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MdNotificationsNone, MdWork, MdCheckCircle, MdBuild, MdLaptop, MdCall, MdVideocam, MdDesktopWindows, MdPerson, MdStar } from "react-icons/md";
+import { MdNotificationsNone, MdWork, MdCheckCircle, MdBuild, MdLaptop, MdCall, MdPerson, MdStar } from "react-icons/md";
 import { AppBar, Button, Card, EmptyState, IconButton, List, ListItem, Notice, Pill, Screen, Section, StatTile, useAsync } from "../../ui";
 import api from "../../core/api/client";
 import { getStoredUser } from "../../core/session";
@@ -8,11 +8,10 @@ import { useNotifications } from "../../core/notifications";
 import { nowInBusinessTz } from "../../core/utils/schedule";
 import { whatsappNumber } from "../../core/utils/jobs";
 import { openExternal } from "../../core/native";
-import { CALL_LABELS, formatTime, telHref, dayKey } from "../../lib/format";
+import { bookingTitle, formatTime, telHref, dayKey } from "../../lib/format";
+import { BOOKING_ICONS } from "../shared/bookingIcons";
 import useJobs from "./useJobs";
 import { AppointmentSheet, RepairSheet } from "./JobSheets";
-
-const CALL_ICONS = { voice: <MdCall />, video: <MdVideocam />, remote_desktop: <MdDesktopWindows /> };
 
 export default function TechToday() {
   const navigate = useNavigate();
@@ -47,7 +46,7 @@ export default function TechToday() {
       <div className="brand-head">
         <h2>Hi {user?.first_name || "there"}</h2>
         <p>
-          {todaysCalls.length ? `${todaysCalls.length} call${todaysCalls.length > 1 ? "s" : ""} today` : "No calls today"}
+          {todaysCalls.length ? `${todaysCalls.length} booking${todaysCalls.length > 1 ? "s" : ""} today` : "Nothing booked today"}
           {waitingRepairs.length ? ` · ${waitingRepairs.length} repair${waitingRepairs.length > 1 ? "s" : ""} waiting` : ""}
         </p>
       </div>
@@ -81,7 +80,7 @@ export default function TechToday() {
         </Card>
       )}
 
-      <Section title="Today's calls" action={<Button variant="text" to="/t/calls">All calls</Button>}>
+      <Section title="Today's bookings" action={<Button variant="text" to="/t/calls">See all</Button>}>
         {todaysCalls.length === 0 ? (
           <Card variant="tonal">
             <p className="card__text">Nothing booked for today.</p>
@@ -89,7 +88,7 @@ export default function TechToday() {
         ) : (
           <List>
             {todaysCalls.map((b) => (
-              <ListItem key={b.id} icon={CALL_ICONS[b.support_type]} over={formatTime(b.booking_time)} title={b.customer_name} text={CALL_LABELS[b.support_type]} onClick={() => setOpenCall(b)} chevron />
+              <ListItem key={b.id} icon={BOOKING_ICONS[b.support_type]} over={formatTime(b.booking_time)} title={b.customer_name} text={bookingTitle(b)} onClick={() => setOpenCall(b)} chevron />
             ))}
           </List>
         )}

@@ -2,38 +2,47 @@
 export const PAGES = {
   "shipment": {
     "title": "Shipment & repair policy",
+    "updated": "December 2026",
     "sections": [
       {
-        "title": "1. How shipment works",
-        "body": "Once you submit a shipment request through the Fixer platform, we will arrange a courier to collect your device from your specified address within 1–2 business days. You will receive a tracking number via email as soon as the pickup is confirmed.\n\nAll devices are collected in secure, padded packaging provided by Fixer. You do not need to source your own box."
+        "title": "1. How pickup works",
+        "body": "Choose your area, a date and a one-hour window, then pay the pickup fee shown for your area. We'll collect your device from your address in Abuja during that window.\n\nYou can follow each step under Repairs in the app. We don't have a walk-in office, so please don't travel to drop off a device."
       },
       {
         "title": "2. Accepted devices",
-        "body": "We accept smartphones, laptops, tablets, desktop computers, gaming consoles, smart watches, and most personal electronic devices. We do not currently accept large household electronics (TVs, printers, home appliances) or devices with severe physical damage that poses a safety risk (e.g. swollen batteries, cracked screens with exposed glass shards without protective covering)."
+        "body": "We accept smartphones, laptops, tablets, desktop computers, gaming consoles, smart watches, and most personal electronic devices. We do not currently accept large household electronics (TVs, printers, home appliances) or devices that aren't safe to transport, such as those with a swollen battery or exposed broken glass."
       },
       {
-        "title": "3. Diagnosis & repair estimate",
-        "body": "Upon receiving your device, our technicians will conduct a full diagnostic within 24–48 hours. You will receive a detailed report outlining:\n\n• Identified faults\n• Recommended repairs\n• Cost estimate (parts + labour)\n• Estimated turnaround time\n\nNo repair work will begin until you have reviewed and approved the estimate."
+        "title": "3. Before we collect your device",
+        "body": "Please back up your data, and remove any SIM card, memory card and accessories we don't need. Some repairs, such as reinstalling Windows or replacing storage, can erase what's on the device."
       },
       {
-        "title": "4. Turnaround time",
-        "body": "Standard repairs are completed within 3–5 business days of approval. Complex repairs (motherboard-level, micro-soldering, data recovery) may take 7–10 business days. We will notify you of any delays before they occur."
+        "title": "4. Diagnosis & quote",
+        "body": "We'll check your device and send you a quote showing what we found, the repair cost and the return delivery fee.\n\nNo repair work begins until you have approved the quote and paid. If you decline, we won't repair the device, and only the return delivery fee applies."
       },
       {
-        "title": "5. Return shipping",
-        "body": "Once your device has been repaired and passed our quality check, it will be securely packaged and returned to your specified delivery address. Return shipping is included in the repair cost for standard devices. You will receive a tracking link via email and SMS as soon as the device is dispatched."
+        "title": "5. Who does the repair & how long it takes",
+        "body": "We do most repairs ourselves. Some, such as motherboard or screen repairs, may be done by a specialist repairer we work with. Fixer remains your point of contact throughout.\n\nRepair time depends on the fault and on whether parts are available. Specialist repairs usually take longer. We'll tell you what to expect and let you know about delays."
       },
       {
-        "title": "6. Warranty on repairs",
-        "body": "All repairs carried out by Fixer technicians come with a 90-day warranty covering the specific fault that was repaired. If the same issue recurs within 90 days, we will repair it at no additional cost. This warranty does not cover new damage, liquid ingress, or faults unrelated to the original repair."
+        "title": "6. Return delivery",
+        "body": "When your device is ready, we'll bring it back to the address you gave us. Return delivery is charged separately from the repair and is shown in your quote before you pay."
       },
       {
-        "title": "7. Device safety & liability",
-        "body": "Fixer takes full responsibility for your device from the moment it is collected to the moment it is delivered back to you. In the unlikely event of loss or damage during transit, Fixer will compensate you for the assessed value of the device up to ₦500,000. Devices are insured throughout the logistics process."
+        "title": "7. Warranty on repairs",
+        "body": "Our labour is covered for 30 days from the day your device is returned, or from the day of a visit. If the same fault comes back because of our work in that time, we'll redo the work without charging for labour.\n\nReplacement parts are covered by the supplier's warranty, where there is one. We'll tell you what applies to your part. The warranty doesn't cover new damage, liquid damage, or faults unrelated to the original repair."
       },
       {
-        "title": "8. Cancellations",
-        "body": "You may cancel a shipment request at any time before pickup at no charge. If you wish to cancel after the device has been collected, a logistics fee may apply. To cancel, contact our support team via the Help page or email us at support@fixer.ng."
+        "title": "8. Device safety & liability",
+        "body": "We're responsible for taking reasonable care of your device while it's with us or with a specialist we've sent it to. If it's lost or damaged in that time, contact us straight away so we can look into it and put things right with you.\n\nFixer doesn't currently insure devices. If yours is especially valuable, tell us before we collect it."
+      },
+      {
+        "title": "9. Home and office visits",
+        "body": "When you book a visit, you pay the labour price and the transport fee for your area upfront. Parts and software licences are extra, and we agree their price with you before fitting anything.\n\nIf we find the device needs a specialist or more time, we can take it away for repair with your permission. There is no pickup fee, and you approve a quote before that repair starts."
+      },
+      {
+        "title": "10. Cancellations and refunds",
+        "body": "Visits: cancel the booking under Activity, or contact us on WhatsApp or at support@fixerng.app. If you cancel by the day before, we refund everything you paid. If you cancel on the day, before your visit time, we keep the transport fee and refund the labour. If we have to cancel, we refund everything.\n\nPickups: contact us as early as you can. The pickup fee is non-refundable once someone has been assigned to collect your device.\n\nNothing in this policy takes away your rights under Nigerian consumer law."
       }
     ]
   },
@@ -59,7 +68,7 @@ export const PAGES = {
       },
       {
         "title": "5. Your rights",
-        "body": "You have the right to:\n\n• Access the personal data we hold about you.\n• Correct inaccurate information.\n• Request deletion of your data.\n• Object to certain processing activities.\n• Withdraw consent at any time where processing is based on consent.\n\nTo exercise any of these rights, contact us at privacy@fixer.ng."
+        "body": "You have the right to:\n\n• Access the personal data we hold about you.\n• Correct inaccurate information.\n• Request deletion of your data.\n• Object to certain processing activities.\n• Withdraw consent at any time where processing is based on consent.\n\nTo exercise any of these rights, contact us at support@fixerng.app."
       },
       {
         "title": "6. Cookies",
@@ -75,7 +84,7 @@ export const PAGES = {
       },
       {
         "title": "9. Contact us",
-        "body": "For any privacy-related questions or requests, contact our Data Protection Officer at:\n\nprivacy@fixer.ng\nFixer Technologies Ltd, Lagos, Nigeria."
+        "body": "For any privacy-related questions or requests, contact us at:\n\nsupport@fixerng.app\nFixer, Abuja, Nigeria."
       }
     ]
   },
@@ -102,27 +111,27 @@ export const PAGES = {
   },
   "about": {
     "title": "About Fixer",
-    "intro": "Fixer was built because getting your gadget repaired shouldn’t be expensive, confusing, or stressful. We combine expert technicians, a DIY community, and smart AI tools — so you always have a path forward.",
+    "intro": "Fixer was built because getting your gadget repaired shouldn't be expensive, confusing, or stressful. Fix it yourself with our guides, get help from a technician online, or have us collect it in Abuja and repair it.",
     "sections": [
       {
         "title": "Our story",
-        "body": "Fixer was birthed in 2022 when a young IT technician realized that millions of people discard working devices simply because they don’t know how to fix a small fault — or can’t afford professional repair shops.\n\nWe set out to build a platform where anyone — from a first-time DIYer to a seasoned technician — could get the help they need."
+        "body": "Fixer was birthed in 2022 when a young IT technician realized that millions of people discard working devices simply because they don't know how to fix a small fault — or can't afford professional repair shops.\n\nWe set out to build a platform where anyone — from a first-time DIYer to a seasoned technician — could get the help they need. Today Fixer is run from Abuja by its founder, David Aigbovbiosa, with specialist repairers brought in for jobs such as motherboard faults."
       },
       {
-        "title": "Expertise First",
-        "body": "Every guide and recommendation is verified by certified technicians with real hands-on experience."
+        "title": "Plain answers",
+        "body": "We tell you what's wrong and what your options are, without the jargon."
       },
       {
-        "title": "Community Driven",
-        "body": "We believe in the power of shared knowledge. Our community grows stronger with every fix."
+        "title": "You approve the price first",
+        "body": "For devices we collect, you see the diagnosis and the full quote before any repair starts."
       },
       {
-        "title": "Radical Transparency",
-        "body": "No hidden fees, no vague estimates. You always know what's happening with your device."
+        "title": "No trip to a shop",
+        "body": "We help remotely where we can, come to you, or collect your device in Abuja when we need to work on it."
       },
       {
-        "title": "Sustainability",
-        "body": "Repairing devices instead of replacing them reduces e-waste and is better for the planet."
+        "title": "Repair before replace",
+        "body": "Fixing a device usually costs less than buying another, and it keeps e-waste down."
       }
     ]
   }

@@ -385,3 +385,9 @@
   height: 100%;
   border: 0;
 }
+
+/* Services and prices */
+.service-card__ways { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.option-card__body .service-card__ways { opacity: 1; }
+.option-card__price { text-align: right; }
+.option-card__price small { display: block; font-size: 12px; font-weight: 400; opacity: 0.8; }

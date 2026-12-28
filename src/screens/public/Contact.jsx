@@ -1,8 +1,11 @@
 import { useState } from "react";
-import { MdSend } from "react-icons/md";
-import { AppBar, Button, Notice, Screen, TextField } from "../../ui";
+import { MdCall, MdMail, MdSend, MdWhatsapp } from "react-icons/md";
+import { AppBar, Button, List, ListItem, Notice, Screen, Section, TextField } from "../../ui";
 import api from "../../core/api/client";
 import { getStoredUser } from "../../core/session";
+import { openExternal } from "../../core/native";
+import { PHONE_DISPLAY, PHONE_HREF, SUPPORT_EMAIL, WHATSAPP_HREF } from "../../core/config/contact";
+import { HOURS_SUMMARY } from "../../core/utils/schedule";
 import { fullName } from "../../lib/format";
 
 export default function Contact() {
@@ -34,6 +37,12 @@ export default function Contact() {
 
   return (
     <Screen appBar={<AppBar title="Contact support" back />}>
+      <List>
+        <ListItem icon={<MdWhatsapp />} title="WhatsApp" text="Chat with us" onClick={() => openExternal(WHATSAPP_HREF)} />
+        <ListItem icon={<MdCall />} title={PHONE_DISPLAY} text={HOURS_SUMMARY} onClick={() => openExternal(PHONE_HREF)} />
+        <ListItem icon={<MdMail />} title={SUPPORT_EMAIL} text="Email us" onClick={() => openExternal(`mailto:${SUPPORT_EMAIL}`)} />
+      </List>
+      <Section title="Send a message">
       {sent ? (
         <Notice tone="ok">
           <p>Message sent. We'll reply to {form.email}.</p>
@@ -50,6 +59,7 @@ export default function Contact() {
           </Button>
         </form>
       )}
+      </Section>
     </Screen>
   );
 }

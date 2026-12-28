@@ -3,7 +3,7 @@ import { Navigate, Outlet, Route, Routes, useLocation, useNavigate } from "react
 import {
   MdHome, MdOutlineHome, MdSmartToy, MdOutlineSmartToy, MdMenuBook, MdOutlineMenuBook, MdHelpOutline, MdHelp,
   MdLogin, MdAddCircle, MdAddCircleOutline, MdBuild, MdOutlineBuild, MdHistory, MdPerson, MdPersonOutline,
-  MdToday, MdWork, MdWorkOutline, MdCall, MdOutlineCall, MdDashboard, MdOutlineDashboard, MdEventNote,
+  MdToday, MdWork, MdWorkOutline, MdDashboard, MdOutlineDashboard, MdEventNote,
   MdOutlineEventNote, MdConfirmationNumber, MdOutlineConfirmationNumber, MdMoreHoriz,
 } from "react-icons/md";
 import { BottomNav, Loading, overlayStack } from "./ui";
@@ -16,6 +16,7 @@ import Home from "./screens/public/Home";
 import Learn from "./screens/public/Learn";
 import Reader from "./screens/public/Reader";
 import Help from "./screens/public/Help";
+import Services from "./screens/public/Services";
 import Contact from "./screens/public/Contact";
 import InfoPage from "./screens/public/InfoPage";
 import Login from "./screens/public/Login";
@@ -29,6 +30,7 @@ import Notifications from "./screens/shared/Notifications";
 
 import CustomerHome from "./screens/customer/CustomerHome";
 import GetHelp from "./screens/customer/GetHelp";
+import BookService from "./screens/customer/BookService";
 import BookCall from "./screens/customer/BookCall";
 import Pickup from "./screens/customer/Pickup";
 import Repairs from "./screens/customer/Repairs";
@@ -57,6 +59,7 @@ import AdminPersonNew from "./screens/admin/AdminPersonNew";
 import AdminContent from "./screens/admin/AdminContent";
 import AdminContentEdit from "./screens/admin/AdminContentEdit";
 import AdminPayments from "./screens/admin/AdminPayments";
+import AdminMyJobs from "./screens/admin/AdminMyJobs";
 import AdminPricing from "./screens/admin/AdminPricing";
 import { FestiveSnow } from "./ui/festive/Festive";
 
@@ -177,7 +180,7 @@ function TechShell() {
         items={[
           { to: "/t", end: true, label: "Today", icon: <MdToday />, badge: unread },
           { to: "/t/jobs", label: "Jobs", icon: <MdWorkOutline />, activeIcon: <MdWork /> },
-          { to: "/t/calls", label: "Calls", icon: <MdOutlineCall />, activeIcon: <MdCall /> },
+          { to: "/t/calls", label: "Bookings", icon: <MdOutlineEventNote />, activeIcon: <MdEventNote /> },
           { to: "/t/repairs", label: "Repairs", icon: <MdOutlineBuild />, activeIcon: <MdBuild /> },
           { to: "/t/account", label: "Account", icon: <MdPersonOutline />, activeIcon: <MdPerson /> },
         ]}
@@ -247,6 +250,7 @@ export default function App() {
         <Route path="/help" element={<Help />} />
       </Route>
       <Route path="/learn/:kind/:slug" element={<Reader />} />
+      <Route path="/services" element={<Services />} />
       <Route path="/help/contact" element={<Contact />} />
       <Route path="/info/:page" element={<InfoPage />} />
       <Route path="/login" element={<SignedInRedirect><Login /></SignedInRedirect>} />
@@ -274,6 +278,7 @@ export default function App() {
         <Route path="activity" element={<Activity />} />
         <Route path="account" element={<Account />} />
       </Route>
+      <Route path="/c/service" element={<RequireRole role="user"><BookService /></RequireRole>} />
       <Route path="/c/book" element={<RequireRole role="user"><BookCall /></RequireRole>} />
       <Route path="/c/pickup" element={<RequireRole role="user"><Pickup /></RequireRole>} />
       <Route path="/c/fixbot" element={<RequireRole role="user"><FixBot standalone /></RequireRole>} />
@@ -312,6 +317,7 @@ export default function App() {
       <Route path="/a/content/:kind" element={<RequireRole role="admin"><AdminContent /></RequireRole>} />
       <Route path="/a/content/:kind/new" element={<RequireRole role="admin"><AdminContentEdit /></RequireRole>} />
       <Route path="/a/content/:kind/:key/edit" element={<RequireRole role="admin"><AdminContentEdit /></RequireRole>} />
+      <Route path="/a/my-jobs" element={<RequireRole role="admin"><AdminMyJobs /></RequireRole>} />
       <Route path="/a/payments" element={<RequireRole role="admin"><AdminPayments /></RequireRole>} />
       <Route path="/a/pricing" element={<RequireRole role="admin"><AdminPricing /></RequireRole>} />
       <Route path="/a/fixbot" element={<RequireRole role="admin"><FixBot standalone /></RequireRole>} />

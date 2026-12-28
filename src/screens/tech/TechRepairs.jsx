@@ -13,7 +13,7 @@ export default function TechRepairs() {
   const visible = repairs.filter((r) => showDone || (r.status === "repair" && !r.repair_outcome));
 
   return (
-    <Screen appBar={<AppBar title="Repairs" subtitle="Mail-in devices assigned to you" />}>
+    <Screen appBar={<AppBar title="Repairs" subtitle="Devices assigned to you" />}>
       <div className="chips">
         <Chip selected={!showDone} onClick={() => setShowDone(false)}>
           Waiting for me

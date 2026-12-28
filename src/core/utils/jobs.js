@@ -8,6 +8,7 @@ export const CALL_TYPES = {
   voice: { label: "Voice call", short: "Voice" },
   video: { label: "Video call", short: "Video" },
   remote_desktop: { label: "Remote support", short: "Remote" },
+  visit: { label: "Home/office visit", short: "Visit" },
 };
 
 const formatDate = (value) => {
@@ -26,8 +27,8 @@ export function appointmentToJob(b) {
     kind: "appointment",
     id: b.id,
     reference: b.booking_reference,
-    title: CALL_TYPES[b.support_type]?.label || b.support_type,
-    subtitle: b.issue_summary || b.device || "",
+    title: [b.service_name, CALL_TYPES[b.support_type]?.label || b.support_type].filter(Boolean).join(" · "),
+    subtitle: [b.device, b.issue_summary].filter(Boolean).join(" · "),
     customer: b.customer_name,
     when: `${formatDate(b.booking_date)} · ${String(b.booking_time || "").slice(0, 5)}`,
     state: done ? "done" : closed ? "closed" : "active",

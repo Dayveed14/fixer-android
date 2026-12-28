@@ -168,6 +168,7 @@ export default function RepairDetail() {
       </div>
 
       {pending && <QuoteCard shipment={s} onDone={reload} />}
+      {s.with_specialist && <Notice>Your device is with a specialist repairer we work with. We'll update you when it's back.</Notice>}
       {s.status === "ready_for_delivery" && <DeliveryCard shipment={s} onDone={reload} />}
       {s.status === "delivered" && s.delivered_at && (
         <Notice tone="ok">
@@ -189,7 +190,7 @@ export default function RepairDetail() {
           <dl className="kv">
             <dt>Fault</dt>
             <dd>{s.fault}</dd>
-            <dt>Pickup</dt>
+            <dt>{Number(s.fee_amount) > 0 ? "Pickup" : "Collected"}</dt>
             <dd>
               {formatDate(s.pickup_date)} · {formatTime(s.pickup_time)}
             </dd>
@@ -199,7 +200,7 @@ export default function RepairDetail() {
               {s.city ? `, ${s.city}` : ""}
             </dd>
             <dt>Pickup fee</dt>
-            <dd>{naira(s.fee_amount)}</dd>
+            <dd>{Number(s.fee_amount) > 0 ? naira(s.fee_amount) : "None (collected during your visit)"}</dd>
             {Number(s.approval_amount_paid) > 0 && (
               <>
                 <dt>{s.approval_status === "approved" ? "Repair paid" : "Return paid"}</dt>

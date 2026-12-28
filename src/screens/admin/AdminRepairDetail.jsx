@@ -1,18 +1,19 @@
 import { useState } from "react";
 import { useParams } from "react-router-dom";
-import { MdCall, MdSend, MdArrowForward, MdCancel, MdPersonAdd } from "react-icons/md";
+import { MdCall, MdSend, MdArrowForward, MdCancel, MdPersonAdd, MdHandyman, MdAssignmentReturn, MdBuild } from "react-icons/md";
 import { AppBar, Button, Card, ErrorState, List, ListItem, Loading, Notice, Pill, Screen, Section, Sheet, TextField, useAsync, useConfirm, useSnack, PickerField } from "../../ui";
-import api from "../../core/api/client";
-import { getShipment, sendQuote, updateShipmentStatus } from "../../core/api/shipments.api";
+import { getShipment, sendQuote, updateShipmentStatus, updateSpecialist } from "../../core/api/shipments.api";
 import { statusLabel } from "../../core/utils/shipmentStatus";
 import { formatDate, formatTime, naira, telHref } from "../../lib/format";
 import { ShipmentTimeline } from "../shared/Timeline";
+import { RepairSheet } from "../tech/JobSheets";
+import { assigneeOptions, isMe, listAssignees } from "./assignees";
 
 const ACTION_LABELS = {
   courier_assigned: "Courier assigned",
   device_collected: "Device collected",
   diagnosis: "Start diagnosis",
-  repair: "Assign technician & start repair",
+  repair: "Assign and start repair",
   quality_check: "Move to quality check",
   ready_for_delivery: "Ready for delivery",
   delivered: "Mark delivered",
@@ -52,7 +53,7 @@ function QuoteSheet({ shipment, onClose, onDone }) {
 }
 
 function AssignSheet({ shipment, onClose, onDone }) {
-  const { data: technicians } = useAsync(() => api.get("/api/users/technicians").then((r) => r.data));
+  const { data: technicians } = useAsync(listAssignees);
   const [techId, setTechId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
@@ -70,12 +71,42 @@ function AssignSheet({ shipment, onClose, onDone }) {
   };
 
   return (
-    <Sheet open onClose={() => !busy && onClose()} title="Start the repair" subtitle="Choose who repairs it. They'll be notified.">
-      <PickerField label="Technician" sheetTitle="Choose a technician" value={techId} onChange={(v) => setTechId(String(v))} placeholder="Choose a technician" options={(technicians || []).map((t) => ({ value: String(t.id), label: `${t.first_name} ${t.last_name}` }))} />
-      {technicians?.length === 0 && <Notice tone="warn">No technicians yet. Add one under More → Technicians.</Notice>}
+    <Sheet open onClose={() => !busy && onClose()} title="Start the repair" subtitle="Choose yourself or a technician.">
+      <PickerField label="Who repairs it" sheetTitle="Who repairs it?" value={techId} onChange={(v) => setTechId(String(v))} placeholder="Choose yourself or a technician" options={assigneeOptions(technicians)} />
       {error && <Notice tone="error">{error}</Notice>}
       <Button size="lg" icon={<MdPersonAdd />} disabled={!techId} loading={busy} onClick={submit}>
         Start repair
+      </Button>
+    </Sheet>
+  );
+}
+
+function SpecialistSheet({ shipment, onClose, onDone }) {
+  const [name, setName] = useState(shipment.specialist_name || "");
+  const [cost, setCost] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const submit = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await updateSpecialist(shipment.id, { action: "send", name: name.trim(), cost: cost === "" ? null : Number(cost) });
+      onDone("Marked as with the specialist");
+    } catch (err) {
+      setError(err.message);
+      setBusy(false);
+    }
+  };
+
+  return (
+    <Sheet open onClose={() => !busy && onClose()} title="Send to a specialist" subtitle="Take photos and note the serial number before you hand it over.">
+      <TextField label="Who has it" value={name} onChange={(e) => setName(e.target.value)} supporting="Name and shop" maxLength={120} />
+      <TextField label="Their price (₦), if agreed" type="number" inputMode="numeric" value={cost} onChange={(e) => setCost(e.target.value.replace(/\D/g, ""))} supporting="Only admins see this" />
+      <Notice>{shipment.name} will see that it's with a specialist, but not who or the price.</Notice>
+      {error && <Notice tone="error">{error}</Notice>}
+      <Button size="lg" icon={<MdHandyman />} disabled={!name.trim()} loading={busy} onClick={submit}>
+        Mark as with specialist
       </Button>
     </Sheet>
   );
@@ -116,19 +147,45 @@ export default function AdminRepairDetail() {
     return undefined;
   };
 
+  const backFromSpecialist = async () => {
+    setBusy("specialist");
+    setActionError(null);
+    try {
+      await updateSpecialist(s.id, { action: "return" });
+      done("Back from the specialist");
+    } catch (err) {
+      setActionError(err.message);
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const mine = isMe(s.technician_id);
+
   return (
     <Screen appBar={<AppBar title={`${s.brand || ""} ${s.device || ""}`.trim()} subtitle={`${s.reference} · ${s.name}`} back />}>
       <div className="row" style={{ flexWrap: "wrap" }}>
         <Pill tone="primary">{statusLabel(s.status)}</Pill>
         {s.approval_status && <Pill tone={s.approval_status === "approved" ? "ok" : s.approval_status === "declined" ? "muted" : "warn"}>Quote {s.approval_status}</Pill>}
+        {s.with_specialist && <Pill tone="warn">With specialist</Pill>}
         {s.repair_outcome && <Pill tone={s.repair_outcome === "repaired" ? "ok" : "error"}>{s.repair_outcome === "repaired" ? "Repaired" : "Can't repair"}</Pill>}
       </div>
 
       <Section title="Next step">
         {a.awaiting_customer && <Notice>Waiting for the customer to approve or decline the quote.</Notice>}
-        {a.awaiting_technician && <Notice>Waiting for the technician to report back.</Notice>}
-        {s.repair_note && <Notice tone={s.repair_outcome === "unrepairable" ? "warn" : "ok"}>Technician: {s.repair_note}</Notice>}
+        {a.awaiting_technician && <Notice>{mine ? "This repair is yours. Mark the result when you're done." : "Waiting for the technician to report back."}</Notice>}
+        {s.repair_note && <Notice tone={s.repair_outcome === "unrepairable" ? "warn" : "ok"}>Repair note: {s.repair_note}</Notice>}
         <div className="btn-col">
+          {a.awaiting_technician && mine && !s.with_specialist && (
+            <Button size="lg" icon={<MdBuild />} disabled={Boolean(busy)} onClick={() => setSheet("result")}>
+              Repaired or can't repair
+            </Button>
+          )}
+          {a.can_return_from_specialist && (
+            <Button size="lg" icon={<MdAssignmentReturn />} loading={busy === "specialist"} disabled={Boolean(busy)} onClick={backFromSpecialist}>
+              Back from specialist
+            </Button>
+          )}
           {a.can_quote && (
             <Button size="lg" icon={<MdSend />} onClick={() => setSheet("quote")}>
               {s.status === "diagnosis" ? "Send diagnosis and quote" : "Update the quote"}
@@ -137,10 +194,15 @@ export default function AdminRepairDetail() {
           {a.statuses
             .filter((x) => x !== "cancelled")
             .map((status) => (
-              <Button key={status} size="lg" variant={a.can_quote ? "tonal" : "filled"} icon={<MdArrowForward />} loading={busy === status} disabled={Boolean(busy)} onClick={() => move(status)}>
+              <Button key={status} size="lg" variant={a.can_quote || s.with_specialist ? "tonal" : "filled"} icon={<MdArrowForward />} loading={busy === status} disabled={Boolean(busy)} onClick={() => move(status)}>
                 {ACTION_LABELS[status] || statusLabel(status)}
               </Button>
             ))}
+          {a.can_send_to_specialist && (
+            <Button variant="outlined" icon={<MdHandyman />} disabled={Boolean(busy)} onClick={() => setSheet("specialist")}>
+              Send to specialist
+            </Button>
+          )}
           {a.statuses.includes("cancelled") && (
             <Button variant="text" icon={<MdCancel />} disabled={Boolean(busy)} onClick={() => move("cancelled")} style={{ color: "var(--error)" }}>
               Cancel pickup
@@ -192,7 +254,17 @@ export default function AdminRepairDetail() {
               </>
             )}
             <dt>Pickup fee</dt>
-            <dd>{naira(s.fee_amount)}</dd>
+            <dd>{Number(s.fee_amount) > 0 ? naira(s.fee_amount) : "None (taken in on a visit)"}</dd>
+            {s.specialist_name && (
+              <>
+                <dt>Specialist</dt>
+                <dd>
+                  {s.specialist_name}
+                  {s.specialist_cost != null && ` · ${naira(s.specialist_cost)}`}
+                  {s.with_specialist ? " · has the device" : " · returned"}
+                </dd>
+              </>
+            )}
             {Number(s.approval_amount_paid) > 0 && (
               <>
                 <dt>Paid on quote</dt>
@@ -211,6 +283,8 @@ export default function AdminRepairDetail() {
       </Section>
 
       {sheet === "quote" && <QuoteSheet shipment={s} onClose={() => setSheet(null)} onDone={done} />}
+      {sheet === "specialist" && <SpecialistSheet shipment={s} onClose={() => setSheet(null)} onDone={done} />}
+      {sheet === "result" && <RepairSheet repair={s} onClose={() => setSheet(null)} onChanged={reload} />}
       {sheet === "assign" && <AssignSheet shipment={s} onClose={() => setSheet(null)} onDone={done} />}
     </Screen>
   );

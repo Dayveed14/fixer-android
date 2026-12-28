@@ -4,6 +4,7 @@ import { useNavigate, useParams } from "react-router-dom";
 import { MdDelete, MdSave } from "react-icons/md";
 import { AppBar, Button, ErrorState, IconButton, Loading, Notice, Screen, Section, Segmented, SelectField, TextField, useAsync, useConfirm, useSnack } from "../../ui";
 import api from "../../core/api/client";
+import { assigneeOptions, listAssignees } from "./assignees";
 import { formatDate } from "../../lib/format";
 
 const STATUSES = ["Open", "In Progress", "Pending", "Completed"];
@@ -16,7 +17,7 @@ export default function AdminTicketDetail() {
   const snack = useSnack();
   const confirm = useConfirm();
   const { data, error, loading, reload } = useAsync(async () => {
-    const [ticket, technicians] = await Promise.all([api.get(`/api/tickets/${id}`).then((r) => r.data), api.get("/api/users/technicians").then((r) => r.data)]);
+    const [ticket, technicians] = await Promise.all([api.get(`/api/tickets/${id}`).then((r) => r.data), listAssignees()]);
     return { ticket, technicians };
   }, [id]);
   const [f, setF] = useState(null);
@@ -81,7 +82,7 @@ export default function AdminTicketDetail() {
           <TextField label="Issue" multiline rows={4} value={f.issue} onChange={set("issue")} maxLength={2000} />
           <TextField label="Device" value={f.device} onChange={set("device")} maxLength={120} />
           <SelectField label="Priority" value={f.priority} onChange={set("priority")} options={PRIORITIES} />
-          <SelectField label="Technician" value={f.technician_id} onChange={set("technician_id")} placeholder="Unassigned" options={data.technicians.map((x) => ({ value: String(x.id), label: `${x.first_name} ${x.last_name}` }))} />
+          <SelectField label="Technician" value={f.technician_id} onChange={set("technician_id")} placeholder="Unassigned" options={assigneeOptions(data.technicians)} />
           <TextField label="Amount (₦, optional)" type="number" inputMode="numeric" value={f.amount} onChange={set("amount")} />
         </div>
       </Section>

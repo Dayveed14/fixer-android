@@ -1,15 +1,16 @@
 import { useState } from "react";
-import { MdCall, MdBuild, MdConfirmationNumber, MdWorkOff } from "react-icons/md";
+import { MdEvent, MdBuild, MdConfirmationNumber, MdWorkOff } from "react-icons/md";
 import { AppBar, Chip, EmptyState, List, ListItem, Notice, Pill, Screen, SkeletonList } from "../../ui";
 import { capitalize } from "../../lib/format";
+import { BOOKING_ICONS } from "../shared/bookingIcons";
 import useJobs from "./useJobs";
 import { JobSheet } from "./JobSheets";
 
-const KIND_ICON = { appointment: <MdCall />, repair: <MdBuild />, ticket: <MdConfirmationNumber /> };
-const KIND_LABEL = { appointment: "Call", repair: "Repair", ticket: "Ticket" };
+const KIND_ICON = { appointment: <MdEvent />, repair: <MdBuild />, ticket: <MdConfirmationNumber /> };
+const KIND_LABEL = { appointment: "Booking", repair: "Repair", ticket: "Ticket" };
 const STATE_TONE = { active: "primary", done: "ok", closed: "muted" };
 
-export default function TechJobs() {
+export default function TechJobs({ title = "Assigned jobs", subtitle = "Visits, calls, repairs and tickets", emptyText = "Jobs the admin assigns to you appear here.", back }) {
   const { jobs, loading, errors, reload } = useJobs();
   const [filter, setFilter] = useState("active");
   const [kind, setKind] = useState("all");
@@ -18,7 +19,7 @@ export default function TechJobs() {
   const visible = jobs.filter((j) => (filter === "all" || j.state === filter) && (kind === "all" || j.kind === kind));
 
   return (
-    <Screen appBar={<AppBar title="Assigned jobs" subtitle="Calls, repairs and tickets" />}>
+    <Screen appBar={<AppBar title={title} subtitle={subtitle} back={back} />}>
       <div className="chips chips--scroll">
         {[
           ["active", "To do"],
@@ -32,7 +33,7 @@ export default function TechJobs() {
         <span style={{ width: 8, flex: "none" }} />
         {[
           ["all", "Every kind"],
-          ["appointment", "Calls"],
+          ["appointment", "Bookings"],
           ["repair", "Repairs"],
           ["ticket", "Tickets"],
         ].map(([v, l]) => (
@@ -52,14 +53,14 @@ export default function TechJobs() {
         <SkeletonList />
       ) : visible.length === 0 ? (
         <EmptyState icon={<MdWorkOff />} title={filter === "active" ? "All caught up" : "No jobs"}>
-          {filter === "active" ? "Nothing waiting for you right now." : "Jobs the admin assigns to you appear here."}
+          {filter === "active" ? `Nothing waiting for you right now. ${emptyText}` : emptyText}
         </EmptyState>
       ) : (
         <List>
           {visible.map((j) => (
             <ListItem
               key={j.key}
-              icon={KIND_ICON[j.kind]}
+              icon={(j.kind === "appointment" && BOOKING_ICONS[j.raw.support_type]) || KIND_ICON[j.kind]}
               leadTone={j.state === "active" ? undefined : "muted"}
               over={`${KIND_LABEL[j.kind]} · ${j.reference || ""} · ${j.when}`}
               title={j.customer || j.title}

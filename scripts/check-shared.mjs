@@ -14,10 +14,11 @@ if (!existsSync(path.join(web, "src"))) {
 }
 
 const PAIRS = [
-  ...["schedule", "shipmentStatus", "diagnosis", "notificationLink", "richText"].map((f) => [`src/core/utils/${f}.js`, `src/utils/${f}.js`]),
+  ...["schedule", "useOpenSlots", "bookingTypes", "shipmentStatus", "diagnosis", "notificationLink", "richText"].map((f) => [`src/core/utils/${f}.js`, `src/utils/${f}.js`]),
   ["src/core/utils/jobs.js", "src/components/technician/jobs.js"],
+  ["src/core/config/contact.js", "src/config/contact.js"],
   ["src/core/seasonal/season.js", "src/seasonal/season.js"],
-  ...["bookings", "shipments", "payments", "technician", "pricing", "diagnosis", "video"].map((f) => [`src/core/api/${f}.api.js`, `src/api/${f}.api.js`]),
+  ...["bookings", "services", "shipments", "payments", "technician", "pricing", "diagnosis", "video"].map((f) => [`src/core/api/${f}.api.js`, `src/api/${f}.api.js`]),
 ];
 
 let drift = 0;

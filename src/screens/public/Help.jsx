@@ -1,6 +1,10 @@
 import { useState } from "react";
-import { MdExpandMore, MdMail, MdPolicy, MdInfoOutline, MdLocalShipping, MdCookie, MdChatBubbleOutline } from "react-icons/md";
+import { MdExpandMore, MdMail, MdPolicy, MdInfoOutline, MdLocalShipping, MdCookie, MdChatBubbleOutline, MdWhatsapp } from "react-icons/md";
 import { AppBar, List, ListItem, Screen, Section } from "../../ui";
+import { openExternal } from "../../core/native";
+import { SUPPORT_EMAIL, WHATSAPP_HREF } from "../../core/config/contact";
+import { HOURS_SUMMARY } from "../../core/utils/schedule";
+import { VISIT_REFUND_RULE } from "../../core/utils/bookingTypes";
 
 // Answers describe how the app and backend actually work today.
 const FAQ = [
@@ -9,16 +13,24 @@ const FAQ = [
     a: "Tell FixBot your device and what it's doing. It checks Fixer's repair knowledge base first and, when nothing matches confidently, an AI assistant. It's free, and nothing is booked until you choose to.",
   },
   {
+    q: "What does a repair cost?",
+    a: "Go to Get help → Book a service for the price list. Prices are for our work; parts, software licences and transport are extra. Remote jobs and home visits are paid upfront. For devices we collect, you pay the pickup fee first and approve a quote before any repair starts.",
+  },
+  {
+    q: "Do you have a shop I can visit?",
+    a: `No. We help remotely, come to your home or office in Abuja, or collect your device and bring it back. We're open ${HOURS_SUMMARY} (Abuja time).`,
+  },
+  {
     q: "How do I book a technician?",
-    a: "Go to Get help → Talk to a technician. Choose a voice call, video call or remote support session, pick a time between 8am and 10pm (Abuja time) and pay with Paystack. Video calls get their meeting link straight away; for voice calls the technician phones you; for remote support you get an invite by email.",
+    a: "Go to Get help → Talk to a technician. Choose a voice call, video call or remote support session, pick a free time and pay with Paystack. Video calls happen here in the app; for voice calls the technician phones you; for remote support you get an invite by email.",
   },
   {
     q: "Can I cancel a booking?",
-    a: "Yes. Open it under Activity and tap Cancel while it's still pending or confirmed. For anything about refunds, contact support with your booking reference.",
+    a: `Yes. Open it under Activity and tap Cancel while it's still pending or confirmed. For home and office visits: ${VISIT_REFUND_RULE} For anything else about refunds, contact support with your booking reference.`,
   },
   {
-    q: "How does a mail-in repair work?",
-    a: "Book a pickup and pay the pickup fee for your area. A rider collects the device and brings it to our Wuse workshop. After diagnosis you get a quote in the app: approve and pay (repair plus return delivery), or decline and we send it back. Nothing is repaired until you approve.",
+    q: "How does pickup and repair work?",
+    a: "Book a pickup and pay the pickup fee for your area. We collect the device from your address. After diagnosis you get a quote in the app: approve and pay (repair plus return delivery), or decline and we send it back. Nothing is repaired until you approve.",
   },
   {
     q: "Why do I need to confirm delivery?",
@@ -30,7 +42,7 @@ const FAQ = [
   },
   {
     q: "I forgot my password",
-    a: "Password reset isn't available in the app yet. Email support@fixerng.app from your account's email address and we'll help you back in. To change a password you know, go to Account → Change password.",
+    a: "On the sign-in screen, tap Forgot your password? and we'll email you a reset link. To change a password you know, go to Account → Change password.",
   },
 ];
 
@@ -60,8 +72,9 @@ export default function Help() {
 
       <Section title="Still stuck?">
         <List>
-          <ListItem icon={<MdChatBubbleOutline />} title="Send us a message" text="We reply by email" to="/help/contact" />
-          <ListItem icon={<MdMail />} title="support@fixerng.app" text="Email support directly" href="mailto:support@fixerng.app" />
+          <ListItem icon={<MdWhatsapp />} title="Chat on WhatsApp" text={HOURS_SUMMARY} onClick={() => openExternal(WHATSAPP_HREF)} />
+          <ListItem icon={<MdChatBubbleOutline />} title="Call or send us a message" text="Phone, email or a message from the app" to="/help/contact" />
+          <ListItem icon={<MdMail />} title={SUPPORT_EMAIL} text="Email support directly" href={`mailto:${SUPPORT_EMAIL}`} />
         </List>
       </Section>
 

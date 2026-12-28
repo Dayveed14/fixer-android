@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { MdSave, MdAdd, MdAutoFixHigh } from "react-icons/md";
 import { AppBar, Button, Card, Checkbox, ErrorState, Fab, Loading, Notice, Screen, Section, Sheet, Tabs, TextField, useAsync, useSnack } from "../../ui";
 import { getPricing, saveSettings, saveSupportTypes, saveZones } from "../../core/api/pricing.api";
+import ServicesEditor from "./ServicesEditor";
 import { naira } from "../../lib/format";
 
 // Same formula as the web admin and the server's rate card.
@@ -29,7 +30,7 @@ const SETTINGS = [
 export default function AdminPricing() {
   const snack = useSnack();
   const { data, error, loading, reload } = useAsync(getPricing);
-  const [tab, setTab] = useState("calls");
+  const [tab, setTab] = useState("services");
   const [types, setTypes] = useState([]);
   const [zones, setZones] = useState([]);
   const [settings, setSettings] = useState(null);
@@ -89,11 +90,14 @@ export default function AdminPricing() {
           setSaveError(null);
         }}
         tabs={[
+          { value: "services", label: "Services" },
           { value: "calls", label: "Calls" },
-          { value: "areas", label: "Pickup areas" },
+          { value: "areas", label: "Areas" },
           { value: "rules", label: "Rules" },
         ]}
       />
+
+      {tab === "services" && <ServicesEditor />}
 
       {tab === "calls" && (
         <>
@@ -112,7 +116,13 @@ export default function AdminPricing() {
 
       {tab === "areas" && (
         <>
-          <Button variant="tonal" icon={<MdAutoFixHigh />} onClick={() => setZones((list) => list.map((z) => ({ ...z, fee: feeFromRateCard(z.distanceKm, settings) })))}>
+          <p className="muted" style={{ margin: 0 }}>
+            Each area's fee is charged as transport for visits, for pickup, and for return delivery.
+          </p>
+          <Button variant="tonal" icon={<MdAutoFixHigh />} onClick={() => {
+            setZones((list) => list.map((z) => ({ ...z, fee: feeFromRateCard(z.distanceKm, settings) })));
+            snack("Fees recalculated. Tap Save pickup areas to make them live.");
+          }}>
             Reset every fee to the rate card
           </Button>
           {groups.map((g) => (
@@ -132,7 +142,7 @@ export default function AdminPricing() {
                       </div>
                       <TextField label="Fee (₦)" type="number" inputMode="numeric" value={z.fee} onChange={(e) => updateZone(z.id, { fee: e.target.value })} className="surface-low" />
                     </div>
-                    <Checkbox checked={Boolean(z.active)} onChange={(e) => updateZone(z.id, { active: e.target.checked })} label="Offer pickups here" />
+                    <Checkbox checked={Boolean(z.active)} onChange={(e) => updateZone(z.id, { active: e.target.checked })} label="Offer visits and pickups here" />
                   </Card>
                 ))}
             </Section>
@@ -152,7 +162,7 @@ export default function AdminPricing() {
         <>
           <Card variant="tonal">
             <p className="card__text">
-              Suggested pickup fee = {naira(settings.base_fee)} + {naira(settings.per_km)} per km, rounded up to {naira(settings.round_to)}, at least {naira(settings.min_fee)}.
+              Rate card fee = {naira(settings.base_fee)} + {naira(settings.per_km)} per km, rounded up to {naira(settings.round_to)}, at least {naira(settings.min_fee)}.
             </p>
           </Card>
           {SETTINGS.map(([k, label]) => (
@@ -175,7 +185,7 @@ export default function AdminPricing() {
                     delivery_confirm_hours: Number(settings.delivery_confirm_hours),
                     charge_return_on_decline: Boolean(settings.charge_return_on_decline),
                   }),
-                "Rules saved",
+                "Rules saved. To update the areas, open Areas and reset to the rate card.",
               )
             }>
             Save rules

@@ -1,19 +1,20 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { MdCall, MdVideocam, MdDesktopWindows, MdCheck } from "react-icons/md";
+import { MdCall, MdCheck } from "react-icons/md";
 import { AppBar, Button, Card, EmptyState, ErrorState, Loading, Notice, Screen, Section, TextField, useAsync } from "../../ui";
-import { createBooking, getSupportTypes } from "../../core/api/bookings.api";
+import { createBooking, getBookingSlots, getSupportTypes } from "../../core/api/bookings.api";
 import { initializePayment } from "../../core/api/payments.api";
 import { availableSlots, formatSlot } from "../../core/utils/schedule";
 import { payWithPaystack } from "../../core/paystack";
 import { naira, formatDate } from "../../lib/format";
 import DayTimePicker from "../shared/DayTimePicker";
+import { BOOKING_ICONS } from "../shared/bookingIcons";
 
 const TYPE_INFO = {
-  voice: { icon: <MdCall />, text: "A technician phones you at the time you pick" },
-  video: { icon: <MdVideocam />, text: "See a technician face to face on a video call, right here in the app" },
-  remote: { icon: <MdDesktopWindows />, text: "A technician works on your computer remotely" },
-  remote_desktop: { icon: <MdDesktopWindows />, text: "A technician works on your computer remotely" },
+  voice: { text: "A technician phones you at the time you pick" },
+  video: { text: "See a technician face to face on a video call, right here in the app" },
+  remote: { text: "A technician works on your computer remotely" },
+  remote_desktop: { text: "A technician works on your computer remotely" },
 };
 
 const STEPS = ["Type", "Time", "Details", "Pay"];
@@ -75,6 +76,10 @@ export default function BookCall() {
     } catch (err) {
       setError(err.message);
       setBusy(false);
+      if (err.code === "SLOT_TAKEN") {
+        setWhen((w) => ({ ...w, time: null }));
+        setStep(1);
+      }
     }
   };
 
@@ -127,7 +132,7 @@ export default function BookCall() {
           <Section title="How would you like help?">
             {types.map((t) => (
               <button key={t.id} type="button" className={`option-card ${type === t.id ? "is-selected" : ""}`} onClick={() => setType(t.id)} aria-pressed={type === t.id}>
-                <span className="option-card__icon">{TYPE_INFO[t.id]?.icon || <MdCall />}</span>
+                <span className="option-card__icon">{BOOKING_ICONS[t.id] || <MdCall />}</span>
                 <span className="option-card__body">
                   <strong>{t.title}</strong>
                   <span>{TYPE_INFO[t.id]?.text}</span>
@@ -141,9 +146,9 @@ export default function BookCall() {
       {step === 1 && (
         <Section title="When suits you?">
           <p className="muted" style={{ margin: 0 }}>
-            Times are in Abuja time. Calls last about 30 minutes.
+            Calls last about 30 minutes.
           </p>
-          <DayTimePicker kind="booking" date={when.date} time={when.time} onChange={setWhen} />
+          <DayTimePicker kind="booking" fetchSlots={getBookingSlots} date={when.date} time={when.time} onChange={setWhen} />
         </Section>
       )}
 
@@ -184,7 +189,7 @@ export default function BookCall() {
 
       <div className="wizard-foot">
         {step > 0 && (
-          <Button variant="outlined" onClick={() => setStep(step - 1)} disabled={busy}>
+          <Button variant="outlined" onClick={() => setStep(step - 1)} disabled={busy || Boolean(paidRef)}>
             Back
           </Button>
         )}

@@ -63,7 +63,10 @@ export function timeAgo(value, now = new Date()) {
 
 export const fullName = (u) => [u?.first_name, u?.last_name].filter(Boolean).join(" ");
 
-export const CALL_LABELS = { voice: "Voice call", video: "Video call", remote_desktop: "Remote support", remote: "Remote support" };
+export const CALL_LABELS = { voice: "Voice call", video: "Video call", remote_desktop: "Remote support", remote: "Remote support", visit: "Home/office visit" };
+
+/** What was booked: the service's name, or the kind of call. */
+export const bookingTitle = (b) => b.service_name || CALL_LABELS[b.support_type] || "Appointment";
 
 const BOOKING_TONES = { pending: "warn", confirmed: "primary", completed: "ok", cancelled: "muted", missed: "error" };
 export const bookingTone = (status) => BOOKING_TONES[String(status || "").toLowerCase()] || undefined;

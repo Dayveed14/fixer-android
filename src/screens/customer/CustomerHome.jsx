@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { MdNotificationsNone, MdHeadsetMic, MdLocalShipping, MdSmartToy, MdDevices, MdEvent, MdBuild, MdLaptop, MdAutoAwesome, MdChevronRight, MdVideocam } from "react-icons/md";
+import { MdNotificationsNone, MdHeadsetMic, MdLocalShipping, MdSmartToy, MdDevices, MdEvent, MdBuild, MdLaptop, MdAutoAwesome, MdChevronRight, MdHandyman } from "react-icons/md";
 import { AppBar, Card, IconButton, List, ListItem, Screen, Section, StatTile, useAsync, useRefreshOnFocus } from "../../ui";
 import { useNavigate } from "react-router-dom";
 import api from "../../core/api/client";
@@ -7,8 +7,9 @@ import { listUserShipments } from "../../core/api/shipments.api";
 import { getStoredUser } from "../../core/session";
 import { useNotifications } from "../../core/notifications";
 import { appLinkFor } from "../../core/routes";
-import { CALL_LABELS, formatDate, formatTime, timeAgo } from "../../lib/format";
+import { bookingTitle, formatDate, formatTime, timeAgo } from "../../lib/format";
 import { customerStatus, needsCustomer } from "../shared/Timeline";
+import { BOOKING_ICONS } from "../shared/bookingIcons";
 import { FestiveBanner } from "../../ui/festive/Festive";
 
 export default function CustomerHome() {
@@ -70,11 +71,11 @@ export default function CustomerHome() {
       {next && (
         <Card variant="primary" to={`/c/appointments/${next.id}`}>
           <div className="row" style={{ gap: 16 }}>
-            <span className="route-card__icon">{next.support_type === "video" ? <MdVideocam /> : <MdEvent />}</span>
+            <span className="route-card__icon">{BOOKING_ICONS[next.support_type] || <MdEvent />}</span>
             <div className="grow">
               <span className="t-label-sm">Next appointment</span>
               <p className="card__title" style={{ margin: 0 }}>
-                {CALL_LABELS[next.support_type] || "Support call"}
+                {bookingTitle(next)}
               </p>
               <p className="card__text">
                 {formatDate(next.booking_date, { weekday: true, year: false })} · {formatTime(next.booking_time)}
@@ -86,6 +87,17 @@ export default function CustomerHome() {
       )}
 
       <Section title="Get help">
+        <Card variant="tonal" to="/c/service">
+          <div className="route-card">
+            <span className="route-card__icon">
+              <MdHandyman />
+            </span>
+            <div className="route-card__body">
+              <strong>Book a service</strong>
+              <span>See prices. We come to you, connect remotely or collect it</span>
+            </div>
+          </div>
+        </Card>
         <div className="stats">
           <Link to="/c/book" className="stat">
             <span className="stat__icon"><MdHeadsetMic /></span>

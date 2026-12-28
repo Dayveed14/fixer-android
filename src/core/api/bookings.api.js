@@ -3,8 +3,9 @@ import api from "./client";
 export const getSupportTypes = () =>
   api.get("/api/bookings/support-types").then((r) => r.data);
 
-export const getBookingSlots = (date) =>
-  api.get("/api/bookings/slots", { params: { date } }).then((r) => r.data);
+/** `type` "visit" gives home/office visit times; anything else, call times. */
+export const getBookingSlots = (date, type) =>
+  api.get("/api/bookings/slots", { params: type === "visit" ? { date, type } : { date } }).then((r) => r.data);
 
 export const createBooking = (booking) =>
   api.post("/api/bookings", booking).then((r) => r.data);

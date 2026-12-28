@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { MdPeople, MdEngineering, MdPersonAdd, MdArticle, MdVideoLibrary, MdPayments, MdPriceChange, MdSmartToy, MdNotificationsNone, MdLock, MdLogout, MdHelpOutline } from "react-icons/md";
+import { MdPeople, MdEngineering, MdPersonAdd, MdArticle, MdVideoLibrary, MdPayments, MdPriceChange, MdSmartToy, MdNotificationsNone, MdLock, MdLogout, MdHelpOutline, MdWorkOutline } from "react-icons/md";
 import { AppBar, Avatar, List, ListItem, Pill, Screen, Section, useConfirm } from "../../ui";
 import { getStoredUser } from "../../core/session";
 import { logout } from "../../core/api/auth.api";
@@ -24,6 +24,12 @@ export default function AdminMore() {
         <ListItem avatar={<Avatar name={fullName(user)} />} title={fullName(user)} text={user?.email} trailing={<Pill tone="primary">Admin</Pill>} />
       </List>
 
+      <Section title="Work">
+        <List>
+          <ListItem icon={<MdWorkOutline />} title="My jobs" text="Visits, calls and repairs you've assigned to yourself" to="/a/my-jobs" />
+        </List>
+      </Section>
+
       <Section title="People">
         <List>
           <ListItem icon={<MdPeople />} title="Customers" to="/a/people/users" />
@@ -35,7 +41,7 @@ export default function AdminMore() {
       <Section title="Money">
         <List>
           <ListItem icon={<MdPayments />} title="Payments & alerts" text="Every payment, unused payments, system health" to="/a/payments" />
-          <ListItem icon={<MdPriceChange />} title="Pricing" text="Call prices, pickup areas, delivery rules" to="/a/pricing" />
+          <ListItem icon={<MdPriceChange />} title="Pricing" text="Services, call prices, transport fees and rules" to="/a/pricing" />
         </List>
       </Section>
 

@@ -1,10 +1,13 @@
-import api from "./client";
+import api, { getStoredUser } from "./client";
 
 // Everything assigned to the logged-in technician (the server scopes
 // each list to the caller).
-export const listMyAppointments = () => api.get("/api/bookings").then((r) => r.data);
-export const listMyRepairs = () => api.get("/api/shipments/assigned").then((r) => r.data);
-export const listMyTickets = () => api.get("/api/tickets").then((r) => r.data);
+// The server already limits technicians to their own jobs. The filters are
+// for admins, who would otherwise get everyone's.
+const mine = () => ({ params: { technician_id: getStoredUser()?.id } });
+export const listMyAppointments = () => api.get("/api/bookings", mine()).then((r) => r.data);
+export const listMyRepairs = () => api.get("/api/shipments/assigned", { params: { mine: true } }).then((r) => r.data);
+export const listMyTickets = () => api.get("/api/tickets", mine()).then((r) => r.data);
 
 export const setAppointmentStatus = (id, status) =>
   api.patch(`/api/bookings/${encodeURIComponent(id)}/status`, { status }).then((r) => r.data);
@@ -23,3 +26,7 @@ export const reportRepair = (id, { outcome, note }) =>
 // No amount: completing work never asks for one.
 export const setTicketStatus = (id, status) =>
   api.patch(`/api/tickets/${encodeURIComponent(id)}/status`, { status }).then((r) => r.data);
+
+/** Take a device away from a visit for repair: { device, brand, fault }. */
+export const takeDeviceIn = (id, body) =>
+  api.post(`/api/bookings/${encodeURIComponent(id)}/take-in`, body).then((r) => r.data);

@@ -4,7 +4,7 @@
 export const SHIPMENT_STEPS = [
   { value: "pickup_scheduled", label: "Pickup scheduled", hint: "Booked and paid" },
   { value: "courier_assigned", label: "Courier assigned", hint: "A rider is on the way" },
-  { value: "device_collected", label: "Device collected", hint: "Heading to our Wuse workshop" },
+  { value: "device_collected", label: "Device collected", hint: "We have your device" },
   { value: "diagnosis", label: "Diagnosis", hint: "Technicians are checking it" },
   { value: "waiting_approval", label: "Waiting for approval", hint: "Your quote is ready" },
   { value: "repair", label: "Repair", hint: "Being fixed" },

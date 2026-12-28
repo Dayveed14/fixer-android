@@ -1,17 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
-import { Chip, EmptyState } from "../../ui";
+import { Chip, EmptyState, Loading } from "../../ui";
 import { MdEventBusy } from "react-icons/md";
-import { addDays, availableSlots, formatSlot, isDateBookable, MAX_DAYS_AHEAD, nowInBusinessTz } from "../../core/utils/schedule";
+import { addDays, formatSlot, hoursLabel, isDateBookable, MAX_DAYS_AHEAD, nowInBusinessTz } from "../../core/utils/schedule";
+import useOpenSlots from "../../core/utils/useOpenSlots";
 
 const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /**
  * Horizontal day strip + time chips. Only offers what the server will
- * accept (8am–10pm Abuja time, enough notice for today). `kind` is
- * "booking" (30-min calls) or "pickup" (1-hour windows).
+ * accept: working hours in Abuja, enough notice for today, and not taken
+ * by someone else. `kind` is "booking" (30-min calls), "visit" (2 hours)
+ * or "pickup" (1-hour windows). `fetchSlots(date)` asks the server which
+ * times are free; it must be a stable function.
  */
-export default function DayTimePicker({ kind, date, time, onChange, formatTimeLabel = formatSlot }) {
+export default function DayTimePicker({ kind, date, time, onChange, fetchSlots, formatTimeLabel = formatSlot }) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), 60000);
@@ -28,14 +31,14 @@ export default function DayTimePicker({ kind, date, time, onChange, formatTimeLa
     return list;
   }, [today, kind, now]);
 
-  const slots = useMemo(() => (date ? availableSlots(date, kind, now) : []), [date, kind, now]);
+  const { slots, loading } = useOpenSlots(date, kind, fetchSlots, now);
 
   // First open: pick the first available day.
   useEffect(() => {
     if (!date && days[0]) onChange({ date: days[0], time: null });
-    if (date && time && !slots.includes(time)) onChange({ date, time: null });
+    if (date && time && !loading && !slots.includes(time)) onChange({ date, time: null });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [days, slots]);
+  }, [days, slots, loading]);
 
   return (
     <>
@@ -52,7 +55,14 @@ export default function DayTimePicker({ kind, date, time, onChange, formatTimeLa
           );
         })}
       </div>
-      {slots.length === 0 ? (
+      {date && (
+        <p className="t-body-sm muted" style={{ margin: 0 }}>
+          Open {hoursLabel(date)}, Abuja time
+        </p>
+      )}
+      {loading ? (
+        <Loading label="Checking free times…" />
+      ) : slots.length === 0 ? (
         <EmptyState icon={<MdEventBusy />} title="No times left">
           Pick another day.
         </EmptyState>

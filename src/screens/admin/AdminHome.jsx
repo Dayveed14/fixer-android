@@ -1,5 +1,5 @@
 import { useNavigate } from "react-router-dom";
-import { MdNotificationsNone, MdPeople, MdEngineering, MdConfirmationNumber, MdPayments, MdBuild, MdWarningAmber, MdLocalShipping, MdEventNote, MdChevronRight, MdSmartToy, MdPriceChange } from "react-icons/md";
+import { MdNotificationsNone, MdPeople, MdEngineering, MdConfirmationNumber, MdPayments, MdBuild, MdWarningAmber, MdLocalShipping, MdEventNote, MdChevronRight, MdSmartToy, MdPriceChange, MdWorkOutline } from "react-icons/md";
 import { AppBar, Card, IconButton, List, ListItem, Screen, Section, StatTile, useAsync, useRefreshOnFocus } from "../../ui";
 import api from "../../core/api/client";
 import { listShipments } from "../../core/api/shipments.api";
@@ -59,8 +59,9 @@ export default function AdminHome() {
 
       <Section title="Needs you">
         <List>
-          <ListItem icon={<MdEventNote />} leadTone={unassigned.length ? "warn" : "muted"} title="Unassigned bookings" text="Calls waiting for a technician" trailing={<b>{unassigned.length}</b>} to="/a/bookings" />
+          <ListItem icon={<MdEventNote />} leadTone={unassigned.length ? "warn" : "muted"} title="Unassigned bookings" text="Visits and calls waiting to be assigned" trailing={<b>{unassigned.length}</b>} to="/a/bookings" />
           <ListItem icon={<MdLocalShipping />} leadTone={repairsToAct.length ? "warn" : "muted"} title="Repairs to move on" text="Quotes to send, repairs to start, devices to return" trailing={<b>{repairsToAct.length}</b>} to="/a/repairs" />
+          <ListItem icon={<MdWorkOutline />} title="My jobs" text="Work you've assigned to yourself" to="/a/my-jobs" />
         </List>
       </Section>
 
@@ -77,7 +78,7 @@ export default function AdminHome() {
 
       <Section title="Tools">
         <List>
-          <ListItem icon={<MdPriceChange />} title="Pricing" text="Call prices, pickup areas and rules" to="/a/pricing" />
+          <ListItem icon={<MdPriceChange />} title="Pricing" text="Services, call prices, transport fees and rules" to="/a/pricing" />
           <ListItem icon={<MdSmartToy />} title="FixBot" text="Run a diagnosis for a customer" to="/a/fixbot" />
         </List>
       </Section>
