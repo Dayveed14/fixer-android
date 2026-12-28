@@ -93,6 +93,19 @@ export function toApiError(error) {
 
 export { getStoredUser } from "../session";
 
+/* Reading again is safe, so a GET that got no useful answer (server waking
+   up, a dropped mobile connection) is tried once more. Anything that
+   saves, books or pays is never repeated. */
+const RETRY_STATUSES = [502, 503, 504];
+const RETRY_DELAY_MS = 1500;
+
+function shouldRetry(error) {
+  const config = error?.config;
+  if (!config || config.retried || (config.method || "get").toLowerCase() !== "get") return false;
+  if (error.code === "ERR_CANCELED") return false;
+  return error.response ? RETRY_STATUSES.includes(error.response.status) : true;
+}
+
 export function createApiClient(options = {}) {
   const instance = axios.create({
     baseURL: API_BASE_URL,
@@ -111,7 +124,11 @@ export function createApiClient(options = {}) {
 
   instance.interceptors.response.use(
     (response) => response,
-    (error) => {
+    async (error) => {
+      if (shouldRetry(error)) {
+        await new Promise((resolve) => setTimeout(resolve, RETRY_DELAY_MS));
+        return instance.request({ ...error.config, retried: true });
+      }
       const url = error?.config?.url || "";
       if (error?.response?.status === 401 && getToken() && !AUTH_ENDPOINTS.some((p) => url.includes(p))) {
         clearSession("expired");

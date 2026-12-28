@@ -391,3 +391,7 @@
 .option-card__body .service-card__ways { opacity: 1; }
 .option-card__price { text-align: right; }
 .option-card__price small { display: block; font-size: 12px; font-weight: 400; opacity: 0.8; }
+
+/* Income */
+.income-month { align-items: center; justify-content: space-between; }
+.income-total { margin: 0; font-size: 36px; line-height: 44px; font-weight: 600; font-variant-numeric: tabular-nums; }

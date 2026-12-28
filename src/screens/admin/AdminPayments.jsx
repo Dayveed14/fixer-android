@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { MdPayments, MdWarningAmber, MdCheckCircle, MdError } from "react-icons/md";
-import { AppBar, Card, Chip, EmptyState, ErrorState, List, ListItem, Pill, Screen, Section, Sheet, SkeletonList, StatTile, useAsync } from "../../ui";
+import { AppBar, Card, Chip, EmptyState, ErrorState, List, ListItem, Pill, Screen, Section, Sheet, SkeletonList, StatTile, Tabs, useAsync } from "../../ui";
 import api from "../../core/api/client";
 import { listPayments } from "../../core/api/payments.api";
+import IncomeTab from "./IncomeTab";
 import { formatDateTime, nairaFromKobo } from "../../lib/format";
 
 const FILTERS = [
@@ -14,7 +15,7 @@ const FILTERS = [
   { id: "mismatch", label: "Mismatch", params: { status: "mismatch" } },
 ];
 
-const PURPOSES = { booking: "Support call", shipment: "Pickup fee", repair: "Repair + return", return: "Return delivery" };
+const PURPOSES = { booking: "Booking", shipment: "Pickup fee", repair: "Repair + return", return: "Return delivery" };
 const TONES = { success: "ok", pending: "warn", failed: "error", abandoned: "muted", reversed: "error", mismatch: "error" };
 
 function PaymentSheet({ payment, onClose }) {
@@ -70,6 +71,23 @@ function PaymentSheet({ payment, onClose }) {
 }
 
 export default function AdminPayments() {
+  const [tab, setTab] = useState("income");
+  return (
+    <Screen appBar={<AppBar title="Income and payments" back />}>
+      <Tabs
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { value: "income", label: "Income" },
+          { value: "payments", label: "Payments & alerts" },
+        ]}
+      />
+      {tab === "income" ? <IncomeTab /> : <PaymentsTab />}
+    </Screen>
+  );
+}
+
+function PaymentsTab() {
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState(null);
   const { data: rows, error, loading, reload } = useAsync(() => listPayments(FILTERS.find((f) => f.id === filter).params), [filter]);
@@ -80,7 +98,7 @@ export default function AdminPayments() {
   const errors = metrics?.server_errors_last_5_min ?? 0;
 
   return (
-    <Screen appBar={<AppBar title="Payments & alerts" back />}>
+    <>
       {metrics && (
         <div className="stats">
           <StatTile icon={unused ? <MdWarningAmber /> : <MdCheckCircle />} value={unused} label="Paid but unused (15+ min)" tone={unused ? "warn" : undefined} />
@@ -130,6 +148,6 @@ export default function AdminPayments() {
         </List>
       )}
       {open && <PaymentSheet key={open.reference} payment={open} onClose={() => setOpen(null)} />}
-    </Screen>
+    </>
   );
 }

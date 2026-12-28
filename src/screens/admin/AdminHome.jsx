@@ -5,7 +5,7 @@ import api from "../../core/api/client";
 import { listShipments } from "../../core/api/shipments.api";
 import { getStoredUser } from "../../core/session";
 import { useNotifications } from "../../core/notifications";
-import { naira } from "../../lib/format";
+import { changeLabel, signedNaira, thisMonth } from "../../core/utils/income";
 import { adminNeeds } from "./AdminRepairs";
 
 export default function AdminHome() {
@@ -39,7 +39,7 @@ export default function AdminHome() {
     <Screen appBar={<AppBar variant="brand" logo actions={<IconButton icon={<MdNotificationsNone />} label="Notifications" badge={unread} onClick={() => navigate("/a/notifications")} />} />}>
       <div className="brand-head">
         <h2>Hi {user?.first_name || "Admin"}</h2>
-        <p>Revenue this month: {naira(s.revenue)}</p>
+        <p>Income this month: {signedNaira(s.income)}</p>
       </div>
 
       {(unused > 0 || serverErrors > 0) && (
@@ -70,7 +70,7 @@ export default function AdminHome() {
           <StatTile icon={<MdPeople />} value={s.totalUsers ?? "–"} label="Customers" to="/a/people/users" />
           <StatTile icon={<MdEngineering />} value={s.totalTechnicians ?? "–"} label="Technicians" to="/a/people/technicians" />
           <StatTile icon={<MdConfirmationNumber />} value={s.openTickets ?? "–"} label="Open tickets" to="/a/tickets" />
-          <StatTile icon={<MdPayments />} value={naira(s.revenue)} label={s.revenueChangePercent == null ? "Revenue this month" : `${s.revenueChangePercent >= 0 ? "+" : ""}${Number(s.revenueChangePercent).toFixed(1)}% vs last month`} to="/a/payments" />
+          <StatTile icon={<MdPayments />} value={signedNaira(s.income)} label={changeLabel(s.incomeChangePercent, thisMonth()) || "Income this month"} to="/a/payments" />
           <StatTile icon={<MdBuild />} value={s.repairsToday ?? "–"} label="Repairs delivered today" to="/a/repairs" />
           <StatTile icon={<MdWarningAmber />} value={s.pendingApprovals ?? "–"} label="Bookings and repairs open" to="/a/bookings" tone={s.pendingApprovals > 0 ? "warn" : undefined} />
         </div>

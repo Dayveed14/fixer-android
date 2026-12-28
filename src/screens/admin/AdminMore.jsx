@@ -43,7 +43,7 @@ export default function AdminMore() {
 
       <Section title="Money">
         <List>
-          <ListItem icon={<MdPayments />} title="Payments & alerts" text="Every payment, unused payments, system health" to="/a/payments" />
+          <ListItem icon={<MdPayments />} title="Income and payments" text="What you earned, costs, every payment, alerts" to="/a/payments" />
           <ListItem icon={<MdPriceChange />} title="Pricing" text="Services, call prices, transport fees and rules" to="/a/pricing" />
         </List>
       </Section>

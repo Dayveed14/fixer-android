@@ -796,3 +796,4 @@ select.field__input { padding-right: 44px; background: transparent; }
 .picker__option.is-on .picker__radio { color: var(--primary); }
 .picker__label { flex: 1; }
 .picker__meta { color: var(--on-surface-variant); font-size: 14px; font-variant-numeric: tabular-nums; }
+.icon-btn:disabled { opacity: 0.38; }
